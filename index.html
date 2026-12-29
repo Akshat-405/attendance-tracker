@@ -536,6 +536,42 @@ footer{max-width:640px;text-align:center;margin:26px auto 0;color:var(--muted);f
  .tabs{background:var(--solid)}
 }
 
+/* A typeset attendance statement with a calibrated target line. */
+.hero {
+ --paper:#faf9f5; --ink:#24352e; --secondary:#58645c; --rule:#d5dad1; --mark:#456b54;
+ padding:22px 26px 16px; border:1px solid var(--rule); border-radius:20px;
+ background:var(--paper); color:var(--ink); box-shadow:0 3px 12px #18352808;
+}
+.dark .hero {
+ --paper:#1a211e; --ink:#f1f0e7; --secondary:#b7c0b8; --rule:#3b443e; --mark:#9ebaa2;
+ background:var(--paper); box-shadow:none;
+}
+.hero:before,.hero .metrics .ico {display:none}
+.report-head {display:flex;align-items:center;justify-content:space-between;gap:12px}
+.report-head h2 {font-size:15px;font-weight:550;letter-spacing:-.02em}
+#overallNote {border:0;background:none;color:var(--secondary);font-size:12px;font-weight:500;padding:0}
+#overallNote:before {width:6px;height:6px;background:var(--mark)}
+#overallNote.below:before {background:#c38943}
+.report-value {font:normal clamp(58px,5.2vw,77px)/1.1 Georgia,'Times New Roman',serif;letter-spacing:-.063em;margin:7px 0 12px}
+.report-track {position:relative;height:4px;border-radius:2px;background:var(--rule)}
+.report-track i {display:block;width:0;height:100%;background:var(--mark);border-radius:2px;transition:width .6s var(--ease)}
+.report-track b {position:absolute;left:75%;top:-3px;height:10px;width:1px;background:var(--ink);box-shadow:0 0 0 1px var(--paper)}
+.report-scale {position:relative;display:flex;justify-content:space-between;color:var(--secondary);font:11px/1.4 Inter,system-ui,sans-serif;margin-top:7px}
+.target-tick {position:absolute;left:75%;transform:translateX(-50%)}
+.hero .metrics {background:none;border:0;border-top:1px solid var(--rule);border-radius:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;padding:12px 0 0;margin-top:15px}
+.hero .metrics>div {padding:0 0 0 15%;text-align:left}
+.hero .metrics>div:first-child {padding-left:0}
+.hero .metrics>div+div {border-color:var(--rule)}
+.hero .metrics span {justify-content:flex-start;color:var(--secondary);font-size:12px}
+.hero .metrics strong {font-size:23px;font-weight:550;margin-top:2px}
+@media(max-width:540px){.hero{padding:17px 19px 14px}.report-value{font-size:60px;margin:6px 0 13px}.hero .metrics{margin-top:12px}.hero .metrics strong{font-size:21px}}
+:root {--bg:#f1f2ed;--sky:#e3ebe1;--haze:#eeeae3;--aqua:#e7ede6;--accent:#355d48;--text:#263630;--muted:#5c6962}
+body.dark {--bg:#101512;--sky:#19261f;--haze:#20241e;--aqua:#17221e;--accent:#a9ceb4;--text:#e9eee8;--muted:#b0bdb3;--glass:linear-gradient(135deg,#222c25ed,#19231dea);--solid:#202a24;--dock:#202b23ed}
+.brand-mark,.primary,#quickSemesterBtn{background:linear-gradient(145deg,#4b7059,#31513e);box-shadow:inset 0 1px 1px #ffffff38,0 2px 6px #243c2e17}
+#profileBtn,.lens{background:linear-gradient(145deg,#f7fbf6,#dce8dc)}
+.dark #profileBtn,.dark .lens{background:linear-gradient(145deg,#384a3c,#26362a)}
+#progressArc{filter:none;transition:width .6s var(--ease)}
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -660,33 +696,10 @@ footer{max-width:640px;text-align:center;margin:26px auto 0;color:var(--muted);f
   <section id="summary" class="section active" aria-label="Overview">
     <div class="primary-column">
       <div class="hero">
-        <svg class="waves" aria-hidden="true" viewBox="0 0 720 300" preserveAspectRatio="none"><use href="#water"/></svg>
-        <div class="hero-main">
-          <div class="total">
-            <h2>Overall attendance</h2>
-            <div class="value" id="overall">0.0%</div>
-            <div class="target-line"><span id="overallNote"></span><span>75% target</span></div>
-          </div>
-          <svg class="gauge" viewBox="0 0 160 160" aria-hidden="true">
-            <defs>
-              <linearGradient id="ice" x1="0" y1="0" x2=".95" y2=".95">
-                <stop stop-color="#fff"/><stop offset=".5" stop-color="#c0fcff"/><stop offset="1" stop-color="#61eaff"/>
-              </linearGradient>
-              <linearGradient id="bubble" x1="0" y1="0" x2=".45" y2="1">
-                <stop stop-color="#fff" stop-opacity=".52"/><stop offset=".44" stop-color="#fff" stop-opacity=".09"/>
-                <stop offset=".76" stop-color="#558aff" stop-opacity=".12"/><stop offset="1" stop-color="#b3fbff" stop-opacity=".5"/>
-              </linearGradient>
-              <linearGradient id="edge" x1=".12" y1=".12" x2=".7" y2="1">
-                <stop stop-color="white"/><stop offset=".5" stop-color="white" stop-opacity=".08"/><stop offset="1" stop-color="#e7feff" stop-opacity=".9"/>
-              </linearGradient>
-            </defs>
-            <circle cx="80" cy="80" r="78" fill="url(#bubble)" stroke="url(#edge)"/>
-            <circle cx="80" cy="80" r="65" stroke="#163b86" stroke-opacity=".25" stroke-width="12" fill="none"/>
-            <circle id="progressArc" cx="80" cy="80" r="65" transform="rotate(-90 80 80)" stroke="url(#ice)" pathLength="100" stroke-width="11" stroke-linecap="round" stroke-dasharray="100" stroke-dashoffset="100" fill="none"/>
-            <circle cx="80" cy="80" r="51" stroke="url(#edge)" fill="url(#bubble)"/>
-            <path id="gaugeSymbol" d="M58 80l15 15 29-32" stroke="white" stroke-linecap="round" stroke-linejoin="round" stroke-width="9" fill="none"/>
-          </svg>
-        </div>
+        <div class="report-head"><h2>Overall attendance</h2><span id="overallNote"></span></div>
+        <div class="report-value" id="overall">0.0%</div>
+        <div class="report-track" aria-hidden="true"><i id="progressArc"></i><b></b></div>
+        <div class="report-scale"><span>0%</span><span class="target-tick">75% target</span><span>100%</span></div>
         <div class="metrics">
           <div><span><svg class="ico i-layers" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5ZM8 9h8M8 13h5"/></svg>Classes held</span><strong id="held">0</strong></div>
           <div><span><svg class="ico i-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0Zm-14 0 3 3 5-6"/></svg>Present</span><strong id="present">0</strong></div>
@@ -1291,9 +1304,7 @@ function renderSummary() {
  note.textContent = !held ? 'No marks' : percent>=75 ? 'On target' : 'Below target';
  note.classList.toggle('below',Boolean(held && percent<75));
  const arc = document.getElementById('progressArc');
- arc.style.strokeDashoffset = 100-percent;
- arc.style.opacity = held && present ? 1 : 0;
- document.getElementById('gaugeSymbol').setAttribute('d',!held?'M63 80h34':percent>=75?'M58 80l15 15 29-32':'M58 100l43-43M67 57h34v34');
+ arc.style.width = percent+'%';
  renderSummaryCalendar();
  renderRecent();
 }
@@ -1765,7 +1776,7 @@ function clearSession() {
    delete el.dataset.rawValue;
    el.textContent = id==='overall' ? '0.0%' : '0';
  }
- document.getElementById('progressArc').style.strokeDashoffset = 100;
+ document.getElementById('progressArc').style.width = '0%';
  for (const id of ['summaryBody','historyList','recent','dayList','schedule','summaryCalendar','calendar']) {
    document.getElementById(id).replaceChildren();
  }
