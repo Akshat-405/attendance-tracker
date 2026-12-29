@@ -680,6 +680,59 @@ dialog.profile-dialog{color:var(--text);width:min(92%,440px);padding:22px}
  #themeBtn{grid-column:2}
  #signoutBtn{grid-column:3}
 }
+
+/* Gallery inspired dark surfaces and motion */
+body.dark{
+ --bg:#09090b;--card:#17171a;--text:#f4f4f5;--muted:#a1a1aa;--line:#2b2b30;
+ --accent:#8ba5ff;--accent2:#a78bfa;--shadow:0 18px 46px rgba(0,0,0,.38);
+ background:
+  radial-gradient(ellipse at 12% 0%,rgba(88,112,255,.16),transparent 38%),
+  radial-gradient(ellipse at 96% 10%,rgba(139,92,246,.12),transparent 34%),#09090b;
+}
+body.dark .card,body.dark .tabs,body.dark .summary-calendar-card,body.dark .result-card,
+body.dark .table-wrap,body.dark .class,body.dark .cal-day,body.dark .auth-box.glass-auth{
+ background:rgba(23,23,26,.9);border-color:rgba(255,255,255,.09);
+ box-shadow:inset 0 1px rgba(255,255,255,.035),0 12px 32px rgba(0,0,0,.22);
+ -webkit-backdrop-filter:blur(18px) saturate(130%);backdrop-filter:blur(18px) saturate(130%);
+}
+body.dark .tabs{padding:6px;border-radius:999px}
+body.dark .tab{border-color:transparent;background:transparent}
+body.dark .tab.active{background:linear-gradient(135deg,#6887ff,#9a71ee);box-shadow:0 5px 18px rgba(104,135,255,.25)}
+body.dark button:not(.tab):not(.status-btn){border-color:rgba(255,255,255,.1)}
+body.dark input,body.dark select{background:#111114;border-color:#34343a;color:#f4f4f5}
+body.dark .chip,body.dark .cloud{background:#1b1b20;color:#d4d4d8;border-color:#33333a}
+body.dark .cloud.online{background:#10271c;color:#8be3ad;border-color:#205b39}
+body.dark .cloud.sync{background:#171f39;color:#b6c5ff;border-color:#34467e}
+body.dark .cloud.offline{background:#2a2111;color:#ffd58a;border-color:#5a4217}
+body.dark th,body.dark .table-wrap td:first-child,body.dark .table-wrap th:first-child{background:#17171a}
+body.dark .status-actions{background:#101013;border-color:#303036}
+body.dark .status-btn.active.present{background:#143321;color:#9ae6b4}
+body.dark .status-btn.active.absent{background:#35191d;color:#ffb4bc}
+body.dark .is-present{background:#12291b;color:#9ae6b4;border-color:#215535}
+body.dark .is-absent{background:#32191d;color:#ffb4bc;border-color:#5a252c}
+body.dark .is-none{background:#202024;color:#c4c4cc;border-color:#393940}
+body.dark .calendar-holiday{background:#2b2415!important;border-color:#5b4821!important}
+body.dark .calendar-cancelled{background:#202024!important;border-color:#393940!important}
+button:not(:disabled),.cal-day,.class{transition:transform .2s cubic-bezier(.2,.8,.2,1),box-shadow .22s ease,border-color .22s ease}
+button:not(:disabled):active{transform:scale(.96)}
+.section.active{animation:galleryReveal .32s cubic-bezier(.2,.8,.2,1) both}
+@keyframes galleryReveal{from{opacity:0;transform:translateY(10px) scale(.99)}to{opacity:1;transform:none}}
+#planner,#plannerModal{display:none!important}
+@media(max-width:620px){
+ .tabs{position:sticky;top:auto;bottom:calc(8px + env(safe-area-inset-bottom));z-index:100;
+  margin:12px auto 14px;width:max-content;max-width:100%;padding:6px;gap:3px;
+  border:1px solid var(--line);border-radius:999px;background:rgba(245,247,251,.9);
+  -webkit-backdrop-filter:blur(18px) saturate(145%);backdrop-filter:blur(18px) saturate(145%);
+  box-shadow:0 10px 30px rgba(0,0,0,.18)}
+ .tab{flex:0 1 auto;min-width:0;padding:10px 9px;border-radius:999px;font-size:10px;white-space:nowrap}
+ .container{padding-bottom:calc(42px + env(safe-area-inset-bottom))}
+ body.dark .tabs{background:rgba(20,20,23,.88)}
+}
+@media(prefers-reduced-motion:reduce){
+ .section.active{animation:none}
+ button:not(:disabled),.cal-day,.class{transition:none}
+}
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -767,10 +820,9 @@ dialog.profile-dialog{color:var(--text);width:min(92%,440px);padding:22px}
 <div class="tabs">
  <button class="tab active" onclick="showTab('summary',this)">Summary</button>
  <button class="tab" onclick="showTab('daily',this)">Mark Attendance</button>
- <button class="tab" onclick="showTab('planner',this)">Planner</button>
  <button class="tab" onclick="showTab('history',this)">History</button>
  <button class="tab" onclick="showTab('timetable',this)">Timetable</button>
- <button class="tab" id="semesterSettingsTab" onclick="showTab('semesterSettings',this)">Semester Settings</button>
+ <button class="tab" id="semesterSettingsTab" onclick="showTab('semesterSettings',this)">Semesters</button>
 </div>
 
 <section id="summary" class="card section active">
