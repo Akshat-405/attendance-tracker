@@ -3,744 +3,584 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#5b5cf0">
+<meta name="theme-color" content="#edf4ff">
 <meta name="description" content="Personal cloud-synced college attendance tracker">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Lexend:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&display=swap" rel="stylesheet">
 <title>Attendance Tracker</title>
 <style>
-:root{--bg:#f5f7fb;--card:#fff;--text:#172033;--muted:#718096;--line:#e5e8f0;--accent:#5b5cf0;--accent2:#7c3aed;--green:#16a34a;--red:#dc2626;--amber:#d97706;--shadow:0 12px 35px rgba(26,34,65,.07);--radius:18px}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(circle at 5% 0%,rgba(91,92,240,.12),transparent 28%),radial-gradient(circle at 95% 5%,rgba(124,58,237,.10),transparent 25%),var(--bg);background-attachment:fixed;color:var(--text);font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;min-height:100vh}
-body.dark{--bg:#0c1020;--card:#151a2b;--text:#edf1ff;--muted:#9ca7bd;--line:#283047;--shadow:0 14px 40px rgba(0,0,0,.28);background:radial-gradient(circle at 5% 0%,rgba(91,92,240,.17),transparent 30%),radial-gradient(circle at 95% 5%,rgba(124,58,237,.13),transparent 25%),#0c1020}
-button,input,select{font:inherit}button{border:1px solid var(--line);background:var(--card);color:var(--text);padding:9px 13px;border-radius:11px;font-weight:750;cursor:pointer;transition:.18s ease}button:hover{transform:translateY(-1px);box-shadow:0 7px 18px rgba(25,32,60,.09)}button.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));border-color:transparent;color:#fff}button.danger{color:var(--red)}button.icon-btn{width:42px;height:42px;padding:0;display:grid;place-items:center}
-.container{max-width:1180px;margin:auto;padding:20px 20px 35px}.topbar{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;padding:8px 0 20px}.brand h1{font-size:31px;letter-spacing:-1.2px;margin:0}.sub{color:var(--muted);margin-top:6px;font-size:14px}.identity{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.chip{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.65);border:1px solid var(--line);font-size:11px;font-weight:800}.dark .chip{background:rgba(255,255,255,.04)}.erp{color:#4338ca;background:#eef2ff;border-color:#dfe3ff}.actions{display:flex;justify-content:flex-end;align-items:center;gap:7px;flex-wrap:wrap}.cloud{display:inline-flex;align-items:center;gap:6px;padding:7px 10px;border-radius:999px;background:#f1f3f8;border:1px solid var(--line);font-size:11px;font-weight:850;color:var(--muted)}.cloud.online{background:#eafaf0;color:#167342;border-color:#d3f2df}.cloud.sync{background:#eef2ff;color:#4338ca}.cloud.offline{background:#fff4e6;color:#9a5a00}.user{max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin-bottom:16px}.card{background:rgba(255,255,255,.9);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);backdrop-filter:blur(8px)}.dark .card{background:rgba(21,26,43,.9)}.stat{position:relative;overflow:hidden}.stat:after{content:"";position:absolute;width:110px;height:110px;border-radius:50%;right:-42px;top:-52px;background:rgba(91,92,240,.07)}.stat .label{color:var(--muted);font-size:12px}.stat .value{font-size:27px;font-weight:900;margin-top:6px;position:relative;z-index:1}.stat .mini{margin-top:5px;font-size:11px;color:var(--muted);position:relative;z-index:1}
-.tabs{display:flex;gap:7px;flex-wrap:wrap;margin:4px 0 14px}.tab.active{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border-color:transparent}.tab{position:relative;overflow:hidden}.tab:after{content:"";position:absolute;inset:0 auto 0 -100%;width:60%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);transform:skewX(-18deg)}.tab:hover:after{animation:sweep .7s ease}
-.section-head{display:flex;justify-content:space-between;align-items:flex-end;gap:15px;margin-bottom:12px}.section-head h2{margin:0;font-size:21px}.section-head p{margin:4px 0 0;color:var(--muted);font-size:13px}.actions-inline{display:flex;gap:7px;flex-wrap:wrap}.section{display:none}.section.active{display:block;animation:sectionIn .35s ease}
-.alert-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:15px}.alert{border-radius:14px;padding:13px;border:1px solid var(--line);background:var(--card)}.alert strong{display:block;font-size:13px}.alert span{font-size:12px;color:var(--muted);display:block;margin-top:4px}.alert.bad{background:#fff1f2;border-color:#ffdadd;color:#991b1b}.alert.warn{background:#fff8e8;border-color:#ffe8b5;color:#925a00}.alert.good{background:#ecfbf2;border-color:#d4f2df;color:#166534}.dark .alert.bad{background:#29151b}.dark .alert.warn{background:#292215}.dark .alert.good{background:#13261b}
-table{width:100%;border-collapse:separate;border-spacing:0;min-width:760px}th,td{padding:11px 10px;border-bottom:1px solid var(--line);border-right:1px solid var(--line);text-align:left;font-size:13px}th:last-child,td:last-child{border-right:0}th{font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);background:var(--card)}.subject-name{font-weight:850}
-.table-wrap{position:relative;overflow:auto;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow-sm);-webkit-overflow-scrolling:touch}
-.table-wrap table{min-width:760px}
-.table-wrap tr:last-child td{border-bottom:0}
-.table-wrap thead th{position:sticky;top:0;z-index:2;box-shadow:0 1px 0 var(--line)}
-.table-wrap tbody tr:nth-child(even){background:rgba(120,130,170,.045)}
-.dark .table-wrap tbody tr:nth-child(even){background:rgba(255,255,255,.025)}
-.table-wrap tbody tr:hover{background:rgba(91,92,240,.07)}
-.table-wrap td:first-child,.table-wrap th:first-child{position:sticky;left:0;z-index:1;background:var(--card);border-right:2px solid var(--line)}
-.table-wrap thead th:first-child{z-index:3}
-.table-fade{position:absolute;top:0;right:0;bottom:0;width:34px;pointer-events:none;background:linear-gradient(90deg,transparent,var(--card) 88%);opacity:0;transition:opacity .25s ease;border-radius:0 13px 13px 0}
-.table-wrap.scrollable .table-fade{opacity:1}
-.table-wrap.scrolled-end .table-fade{opacity:0}
-.table-scroll-hint{display:none;align-items:center;justify-content:center;gap:6px;font-size:11px;color:var(--muted);font-weight:800;margin-top:9px;opacity:.85}
-.table-scroll-hint .arrow{display:inline-block;animation:hintNudge 1.4s ease-in-out infinite}
-.table-wrap.scrollable~.table-scroll-hint{display:flex}
-@keyframes hintNudge{0%,100%{transform:translateX(0)}50%{transform:translateX(4px)}}
-@media(prefers-reduced-motion:reduce){.table-scroll-hint .arrow{animation:none}}.badge{display:inline-flex;padding:4px 8px;border-radius:999px;font-size:10px;font-weight:850}.good{background:#dcfce7;color:#166534}.warn{background:#fef3c7;color:#92400e}.bad{background:#fee2e2;color:#991b1b}.dark .good{background:#15321f}.dark .warn{background:#352b12}.dark .bad{background:#35171d}.progress{height:7px;border-radius:99px;background:#edf0f5;overflow:hidden;margin-top:7px;min-width:80px}.progress span{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--accent),var(--accent2));transform-origin:left;animation:grow .7s ease}.ring{width:44px;height:44px;border-radius:50%;display:inline-grid;place-items:center;position:relative;background:conic-gradient(var(--ring,#5b5cf0) var(--deg,0deg),#e8ebf2 0);vertical-align:middle;margin-right:7px}.ring:after{content:"";position:absolute;inset:5px;background:var(--card);border-radius:50%}.ring b{position:relative;z-index:1;font-size:9px}
-.planner{display:grid;grid-template-columns:1.1fr .9fr;gap:15px}.field{display:flex;flex-direction:column;gap:6px}.field label{font-size:11px;color:var(--muted);font-weight:850}.field input,.field select{padding:11px 12px;border:1px solid var(--line);border-radius:11px;background:var(--card);color:var(--text);outline:none}.planner-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.result{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:14px}.result-card{border:1px solid var(--line);border-radius:14px;padding:13px;background:var(--card)}.result-card small{display:block;color:var(--muted);font-size:10px}.result-card strong{font-size:20px;display:block;margin-top:4px}
-.chart-wrap{position:relative;height:280px}.chart-wrap canvas{width:100%;height:100%;display:block}.legend{display:flex;gap:15px;flex-wrap:wrap;color:var(--muted);font-size:11px;margin-top:8px}.dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:5px}
-.calendar-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}.cal-label{text-align:center;color:var(--muted);font-size:10px;font-weight:850;padding:5px}.cal-day{min-height:64px;border:1px solid var(--line);border-radius:10px;padding:7px;background:var(--card);cursor:pointer;transition:.18s}.cal-day:hover{transform:translateY(-1px);box-shadow:0 5px 14px rgba(20,30,55,.07)}.cal-day.muted{opacity:.35}.cal-day.today{outline:2px solid rgba(91,92,240,.35)}.cal-day .num{font-size:11px;font-weight:850}.cal-day .marks{font-size:10px;margin-top:7px;color:var(--muted)}.cal-day .p{color:#16803d}.cal-day .a{color:#c62835}.history{max-height:420px;overflow:auto}.history-row{display:grid;grid-template-columns:105px 1fr auto;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:12px}.history-row .date{color:var(--muted)}
-.schedule{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}.day h3{margin:0 0 9px;font-size:15px}.class{border:1px solid var(--line);border-radius:13px;padding:11px;margin-bottom:8px;background:var(--card);transition:.2s}.class:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(20,30,55,.07)}.time{font-size:11px;color:var(--muted);font-weight:800}.subject{font-weight:800;margin:4px 0;font-size:13px}.type{font-size:10px;color:var(--muted)}.controls{display:flex;gap:7px;margin-top:8px;align-items:center}.status-actions{display:flex;gap:4px;background:#f1f3f8;border:1px solid var(--line);padding:4px;border-radius:12px}.dark .status-actions{background:#20263a}.status-btn{border:0;box-shadow:none;padding:7px 10px;border-radius:8px;font-size:11px;background:transparent;color:var(--muted);min-width:78px}.status-btn:hover{box-shadow:none;background:var(--card);transform:none}.status-btn.active.present{background:#e6f8ed;color:#167342}.status-btn.active.absent{background:#ffedf0;color:#b4232f}.status-btn.clear{min-width:34px}.attendance-status{margin-left:auto;display:inline-flex;align-items:center;gap:6px;padding:6px 9px;border-radius:999px;font-size:10px;font-weight:850;border:1px solid transparent;white-space:nowrap}.status-dot{width:7px;height:7px;border-radius:50%}.is-present{background:#ecfbf2;color:#167342;border-color:#d3f3df}.is-present .status-dot{background:#22c55e}.is-absent{background:#fff1f2;color:#b4232f;border-color:#ffe0e3}.is-absent .status-dot{background:#ef4444}.is-none{background:#f4f5f8;color:#697287;border-color:#e8eaf0}.is-none .status-dot{background:#aab2c1}.mini-progress{height:4px;border-radius:99px;background:#edf0f5;overflow:hidden;margin-top:6px}.mini-progress span{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:99px}
-.modal{position:fixed;inset:0;z-index:2500;display:none;place-items:center;padding:18px;background:rgba(8,12,25,.62);backdrop-filter:blur(10px)}.modal.show{display:grid}.modal-box{width:min(520px,100%);background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:0 30px 80px rgba(0,0,0,.25);animation:modalIn .3s ease}.modal-head{display:flex;justify-content:space-between;align-items:center;gap:10px}.modal-head h3{margin:0}.close{border:0;background:transparent;font-size:22px;padding:4px}.toast{position:fixed;right:18px;bottom:18px;z-index:3000;background:#182033;color:#fff;border-radius:13px;padding:12px 14px;display:flex;gap:9px;align-items:center;box-shadow:0 18px 45px rgba(0,0,0,.25);animation:toastIn .3s ease}.toast.hide{animation:toastOut .25s ease forwards}.scroll-top{position:fixed;right:18px;bottom:74px;z-index:1200;opacity:0;pointer-events:none;transform:translateY(10px)}.scroll-top.show{opacity:1;pointer-events:auto;transform:none}.auth-gate{position:fixed;inset:0;z-index:4000;display:grid;place-items:center;padding:20px;background:radial-gradient(circle at 15% 10%,rgba(91,92,240,.18),transparent 35%),radial-gradient(circle at 90% 80%,rgba(124,58,237,.16),transparent 35%),rgba(8,12,25,.78);backdrop-filter:blur(18px)}.auth-box{width:min(430px,100%);background:var(--card);border:1px solid var(--line);border-radius:24px;padding:26px;box-shadow:0 30px 90px rgba(0,0,0,.3)}.auth-box h2{margin:0 0 6px}.auth-box p{color:var(--muted);font-size:13px;line-height:1.5}.auth-box label{display:block;font-size:11px;font-weight:850;color:var(--muted);margin:13px 0 6px}.auth-box input{width:100%;padding:12px;border:1px solid var(--line);border-radius:11px;background:var(--card);color:var(--text)}.auth-submit{width:100%;margin-top:15px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border:0}.auth-error{min-height:18px;color:#b4232f;font-size:11px;margin-top:8px}.auth-brand{margin-bottom:20px}.auth-brand strong{font-size:16px}.auth-brand span{display:block;color:var(--muted);font-size:11px;margin-top:3px}
-.auth-gate{z-index:99999}.app-hidden{display:none!important}body.auth-loading .container,body.auth-loading #scrollTop,body.auth-loading .scroll-progress,body.auth-loading .glow-orb{display:none!important}
-footer{text-align:center;color:var(--muted);font-size:11px;margin-top:20px}.empty{text-align:center;color:var(--muted);padding:30px 15px}.offline-banner{display:none;padding:8px 12px;background:#fff4e6;color:#925a00;border:1px solid #ffe2ae;border-radius:10px;font-size:11px;font-weight:800;margin-bottom:12px}.offline-banner.show{display:block}.dark .offline-banner{background:#2a2214}
-@keyframes sectionIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}@keyframes grow{from{transform:scaleX(0)}}@keyframes sweep{to{left:150%}}@keyframes modalIn{from{opacity:0;transform:scale(.97) translateY(10px)}to{opacity:1;transform:none}}@keyframes toastIn{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}@keyframes toastOut{to{opacity:0;transform:translateY(8px)}}
-@media(max-width:900px){.grid{grid-template-columns:repeat(2,1fr)}.schedule{grid-template-columns:repeat(2,1fr)}.planner{grid-template-columns:1fr}.alert-grid{grid-template-columns:1fr 1fr}}
-@media(max-width:620px){.container{padding:14px 12px 30px}.topbar{flex-direction:column}.actions{justify-content:flex-start}.brand h1{font-size:26px}.grid{grid-template-columns:repeat(2,1fr);gap:8px}.card{padding:14px;border-radius:15px}.stat .value{font-size:22px}.tabs{position:sticky;top:0;z-index:100;background:rgba(245,247,251,.92);backdrop-filter:blur(12px);padding:7px 0}.dark .tabs{background:rgba(12,16,32,.92)}.tab{flex:1;font-size:11px;padding:9px 7px}.schedule{grid-template-columns:1fr}.alert-grid{grid-template-columns:1fr}.result{grid-template-columns:1fr}.calendar{gap:3px}.cal-day{min-height:54px;padding:5px}.cal-day .marks{font-size:9px}.history-row{grid-template-columns:76px 1fr auto;font-size:11px}#dayList>.class{display:block}.attendance-status{margin:8px 0 0}.status-actions{width:100%}.status-btn{flex:1}.actions button{font-size:11px}.cloud,.user{font-size:10px}}
-@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
-
-.summary-calendar-card{margin-top:18px;padding:16px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(145deg,var(--card),rgba(248,249,255,.78));box-shadow:0 8px 24px rgba(20,30,55,.045)}
-.summary-calendar-card .calendar{gap:5px}
- .summary-calendar-card .cal-day{min-height:58px}
-.holiday-card{margin-bottom:14px;border:1px solid #f2d27a;background:linear-gradient(135deg,#fff8e7,#fffdf7);color:#7a4b00;border-radius:16px;padding:15px;box-shadow:0 8px 24px rgba(160,110,20,.08)}
-.holiday-card .holiday-title{font-weight:900;font-size:15px;display:flex;align-items:center;gap:8px}
-.holiday-card .holiday-detail{font-size:11px;margin-top:5px;color:#8b650f;line-height:1.45}
-.holiday-card .holiday-icon{width:31px;height:31px;border-radius:10px;display:grid;place-items:center;background:#ffe9a8;font-size:16px}
-.dark .holiday-card{background:linear-gradient(135deg,#2b2414,#211d14);border-color:#5d4b23;color:#ffd76b}.dark .holiday-card .holiday-detail{color:#cdb56d}.dark .holiday-card .holiday-icon{background:#4a3b18}
-.cancelled-card{background:linear-gradient(135deg,#f7f8fb,var(--card));border-color:#cbd2df!important}.dark .cancelled-card{background:linear-gradient(135deg,#171d2c,#121827);border-color:#3a465e!important}
-.class-cancelled-badge{display:inline-flex;align-items:center;gap:5px;padding:5px 8px;border-radius:999px;background:#eef1f6;color:#596579;border:1px solid #dce1ea;font-size:10px;font-weight:850}
-.dark .class-cancelled-badge{background:#20283a;color:#aab5ca;border-color:#35415a}
-.cancel-class-btn{border-color:#d8dee9;color:#596579;background:transparent;padding:7px 9px;font-size:10px}
-.cancel-class-btn:hover{background:#f3f5f8;color:#3f4b60}.dark .cancel-class-btn:hover{background:#20283a;color:#d7deec}
-.calendar-holiday{background:#fff7df!important;border-color:#f0d17a!important}.calendar-holiday .num{color:#8b5d08}.calendar-cancelled{background:#f0f2f6!important;border-color:#cbd2df!important}.calendar-cancelled .num{color:#667085}.calendar-holiday .marks,.calendar-cancelled .marks{font-weight:850}
-@media(max-width:620px){.cancel-class-btn{width:100%}#markAllPresentBtn{font-size:10px;padding:8px 9px}}
-.calendar-legend{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:11px;font-size:10px;color:var(--muted);font-weight:700}
-.legend-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px;vertical-align:1px}
-.present-dot{background:#16a34a}.absent-dot{background:#d62839}
-
-
-/* ===== Premium scroll motion ===== */
-html{scroll-behavior:smooth}
-body{overflow-x:hidden}
-.scroll-progress{position:fixed;top:0;left:0;width:0;height:3px;z-index:3000;background:linear-gradient(90deg,var(--accent),var(--accent2));box-shadow:0 0 14px rgba(91,92,240,.45);transition:width .08s linear}
-.reveal-on-scroll{opacity:0;transform:translateY(28px) scale(.985);transition:opacity .7s cubic-bezier(.2,.75,.2,1),transform .7s cubic-bezier(.2,.75,.2,1)}
-.reveal-on-scroll.revealed{opacity:1;transform:none}
-.reveal-left{opacity:0;transform:translateX(-28px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.75,.2,1)}
-.reveal-left.revealed{opacity:1;transform:none}
-.reveal-right{opacity:0;transform:translateX(28px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.75,.2,1)}
-.reveal-right.revealed{opacity:1;transform:none}
-.stagger-item{opacity:0;transform:translateY(18px);animation:staggerIn .65s cubic-bezier(.2,.8,.2,1) forwards}
-.glow-orb{position:fixed;width:220px;height:220px;border-radius:50%;pointer-events:none;z-index:-1;background:radial-gradient(circle,rgba(124,58,237,.12),transparent 68%);filter:blur(10px);transform:translate(-50%,-50%);transition:left .18s ease,top .18s ease}
-.card,.summary-calendar-card,.planner-card,.history-card,.timetable-card{will-change:transform}
-.card:hover,.summary-calendar-card:hover,.planner-card:hover,.history-card:hover,.timetable-card:hover{transform:translateY(-3px);transition:transform .28s ease,box-shadow .28s ease}
-.hero-float{animation:heroFloat 5s ease-in-out infinite}
-.pulse-soft{animation:pulseSoft 2.8s ease-in-out infinite}
-@keyframes staggerIn{to{opacity:1;transform:none}}
-@keyframes heroFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
-@keyframes pulseSoft{0%,100%{box-shadow:0 0 0 0 rgba(91,92,240,0)}50%{box-shadow:0 0 0 8px rgba(91,92,240,.05)}}
-@media(prefers-reduced-motion:reduce){
- .reveal-on-scroll,.reveal-left,.reveal-right{opacity:1;transform:none;transition:none}
- .stagger-item,.hero-float,.pulse-soft{animation:none;opacity:1;transform:none}
- html{scroll-behavior:auto}
+/* Shared colors, glass edges and controls */
+:root {
+ --bg:#edf4ff; --text:#142342; --muted:#54657c; --line:#6882a528;
+ --solid:#fafdff; --fill:#ffffff85; --soft:#618ac711; --rim:#ffffffcf;
+ --glass:linear-gradient(135deg,#ffffffdb,#ffffff99 56%,#ffffffb0);
+ --shadow:inset 0 1px 0 #fff, inset 0 -1px 2px #6c97d314, 0 8px 32px #365d9f0c, 0 1px 4px #365d9f09;
+ --accent:#195cd6; --green:#007355; --red:#c3364a; --amber:#945807;
+ --sky:#cdeaff; --haze:#e2dfff; --aqua:#d0f8f6; --dock:#f9fcffce;
+ --ease:cubic-bezier(.2,.78,.18,1); --radius:28px;
 }
-
-
-.field-help{display:block;margin-top:5px;font-size:10px;color:var(--muted);font-weight:600}
-.help-tip{display:inline-grid;place-items:center;width:15px;height:15px;border-radius:50%;font-size:10px;background:rgba(91,92,240,.10);color:var(--accent);cursor:help}
-
-
-/* ===== One-by-one cinematic zoom scroll ===== */
-.scroll-scene{
-  opacity:0;
-  transform:translateY(42px) scale(.88);
-  filter:blur(7px);
-  transition:
-    opacity .75s cubic-bezier(.16,1,.3,1),
-    transform .9s cubic-bezier(.16,1,.3,1),
-    filter .75s cubic-bezier(.16,1,.3,1);
-  will-change:transform,opacity,filter;
+body.dark {
+ color-scheme:dark;
+ --bg:#080d18; --text:#f3f7ff; --muted:#a8b7cf; --line:#a2b6dc29;
+ --solid:#161e2f; --fill:#d6ecff0b; --soft:#9bbcff12; --rim:#d2e6ff24;
+ --glass:linear-gradient(130deg,#1b2638ed,#101928e0 62%,#131e30db);
+ --shadow:inset 0 1px 1px #b1d8ff0e, inset 0 -1px 1px #11162b50,0 12px 26px #01041122;
+ --accent:#96c3ff; --green:#65e7bc; --red:#ff96a3; --amber:#ffcf7e;
+ --sky:#0e264b; --haze:#1a1839; --aqua:#0a272b; --dock:#151f32e6;
 }
-.scroll-scene.in-view{
-  opacity:1;
-  transform:translateY(0) scale(1);
-  filter:blur(0);
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+[hidden],.app-hidden,.auth-loading #appRoot,.auth-loading #scrollTop{display:none!important}
+body{margin:0;color:var(--text);background:var(--bg);min-height:100vh;font:14px/1.45 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+ font-variant-numeric:tabular-nums;letter-spacing:-.012em;transition:background-color .3s,color .2s}
+body:before{content:"";position:fixed;inset:0;z-index:-1;background:
+ radial-gradient(ellipse 60% 63% at 9% 16%,var(--sky),transparent),
+ radial-gradient(ellipse 53% 74% at 99% 0%,var(--haze),transparent),
+ radial-gradient(ellipse 65% 59% at 83% 89%,var(--aqua),transparent)}
+h1,h2,h3,p{margin:0}
+h1,h2,h3,strong,b{font-weight:650}
+h2{font-size:20px;line-height:1.25;letter-spacing:-.04em}
+h3{font-size:16px;letter-spacing:-.025em}
+.sub,small,p{font-size:13px;color:var(--muted);line-height:1.55}
+small{display:block;font-size:12px}
+button,input,select,summary{font:inherit;color:inherit;letter-spacing:inherit;touch-action:manipulation}
+button,input,select{
+ max-width:100%;min-width:0;min-height:44px;border:1px solid var(--line);border-radius:14px;
+ padding:10px 13px;background:var(--fill);
 }
-.scroll-scene.zoom-focus{
-  animation:cinematicFocus .9s cubic-bezier(.16,1,.3,1) both;
+button,summary,select{cursor:pointer}
+select option{background:var(--solid);color:var(--text)}
+button{display:inline-flex;justify-content:center;align-items:center;gap:7px;font-size:13px;font-weight:600;line-height:1.3;
+ transition:background-color .2s,color .2s,transform .3s var(--ease),box-shadow .3s var(--ease)}
+button:disabled,select:disabled{cursor:default;opacity:.48}
+button:active:not(:disabled),summary:active{transform:scale(.965);transition-duration:.1s}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+:disabled{pointer-events:auto}
+.ico{flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.85;stroke-linejoin:round;stroke-linecap:round}
+.definitions{position:absolute;width:0;height:0;overflow:hidden;pointer-events:none}
+.glass,.round,.brand-mark,.select-shell,#quickSemesterBtn,.tabs{
+ background:var(--glass);border:1px solid var(--rim);border-radius:var(--radius);box-shadow:var(--shadow);
 }
-.scroll-child{
-  opacity:0;
-  transform:translateY(20px) scale(.94);
-  filter:blur(3px);
+.glass{padding:23px 25px;min-width:0;overflow-wrap:anywhere}
+.round,.icon-btn{width:44px;height:44px;padding:0;border-radius:50%;flex:none}
+.primary,#quickSemesterBtn{border:1px solid #fff3;color:white;background:linear-gradient(152deg,#357afb,#1657df);
+ box-shadow:inset 0 1px 1px #ffffff40,inset 0 -2px 4px #12329430,0 4px 12px #1454c726}
+.danger,.settings-remove{color:var(--red)}
+.link,.auth-actions button,.password-field button{color:var(--accent);background:none;border:0;padding:0;gap:3px}
+.link .ico{width:16px}
+.container{width:min(1160px,93%);margin:auto;padding:24px 0 40px}
+.topbar,.brand,.actions,.view-head,.semester-picker,.panel-head,.calendar-head,.section-head,.settings-heading,.settings-overview,.actions-inline{
+ display:flex;align-items:center;gap:12px
 }
-.scroll-scene.in-view .scroll-child{
-  animation:childZoomIn .62s cubic-bezier(.16,1,.3,1) forwards;
+.topbar,.view-head,.panel-head,.section-head,.settings-heading,.settings-overview{justify-content:space-between}
+.brand{gap:11px}
+.brand-mark{width:44px;height:44px;display:grid;place-items:center;border-radius:15px;color:white;
+ background:radial-gradient(ellipse at 84% 0,#64e1ff,transparent 62%),linear-gradient(142deg,#4486ff 15%,#164cdd 82%);
+ box-shadow:inset 0 1px 3px #ffffffc9,inset 0 -3px 5px #153db154,0 5px 12px #235ad325;border:0}
+.brand-mark .ico{width:65%;height:65%;stroke-width:2}
+.brand h1,.auth-brand strong{font-size:18px;line-height:1.25;letter-spacing:-.045em;white-space:nowrap}
+.cloud{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:500;margin-top:2px;color:var(--muted)}
+.cloud:before,#overallNote:before{content:"";height:7px;width:7px;border-radius:50%;background:var(--amber)}
+.cloud.online:before{background:#0db88c;box-shadow:0 0 0 3px #16bb8620}
+.cloud.sync:before{background:var(--accent);animation:breathe 1.1s ease infinite alternate}
+.actions{gap:10px}
+#profileBtn{color:var(--accent);font-size:15px;font-weight:700;background:linear-gradient(130deg,#fff9,#a7c9ff80)}
+.dark #profileBtn{background:linear-gradient(130deg,#294771,#182746)}
+.dark .i-moon,body:not(.dark) .i-sun{display:none}
+.theme .ico{animation:rotateIn .43s var(--ease)}
+.tabs{
+ --index:0;--pad:5px;
+ display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:relative;
+ padding:var(--pad);border-radius:40px;width:min(55vw,635px);isolation:isolate;
 }
-.scroll-scene.in-view .scroll-child:nth-child(1){animation-delay:.05s}
-.scroll-scene.in-view .scroll-child:nth-child(2){animation-delay:.13s}
-.scroll-scene.in-view .scroll-child:nth-child(3){animation-delay:.21s}
-.scroll-scene.in-view .scroll-child:nth-child(4){animation-delay:.29s}
-.scroll-scene.in-view .scroll-child:nth-child(5){animation-delay:.37s}
-.scroll-scene.in-view .scroll-child:nth-child(6){animation-delay:.45s}
-.scroll-scene.in-view .scroll-child:nth-child(7){animation-delay:.53s}
-.scroll-scene.in-view .scroll-child:nth-child(8){animation-delay:.61s}
-
-@keyframes cinematicFocus{
-  0%{transform:translateY(42px) scale(.88)}
-  55%{transform:translateY(-2px) scale(1.015)}
-  100%{transform:translateY(0) scale(1)}
+.tab{height:42px;min-height:42px;padding:0;color:var(--muted);background:none;border:0;border-radius:40px;gap:6px;font-size:13px;font-weight:550}
+.tab .ico{width:18px;height:18px}
+.tab.active{color:var(--accent);font-weight:650}
+.tab.active .ico{animation:lift .48s var(--ease)}
+.lens{
+ position:absolute;inset:var(--pad) auto var(--pad) var(--pad);width:calc((100% - 2 * var(--pad)) / 5);
+ border-radius:40px;z-index:-1;pointer-events:none;
+ background:linear-gradient(165deg,#fff,#d7e9ffb8 65%,#c3e3ff96);border:1px solid #ffffffc4;
+ box-shadow:inset 0 1px 3px #fff,inset 0 -2px 4px #618dd327,0 3px 8px #25569a23;
+ transform:translateX(calc(var(--index) * 100%));transition:transform .43s cubic-bezier(.25,.92,.26,1.08);
 }
-@keyframes childZoomIn{
-  0%{opacity:0;transform:translateY(20px) scale(.94);filter:blur(3px)}
-  65%{opacity:1;transform:translateY(-2px) scale(1.01);filter:blur(0)}
-  100%{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}
+.dark .lens{background:linear-gradient(150deg,#5278aa90,#233859bb);border-color:#b2dbff38;box-shadow:inset 0 1px 2px #e5fdff50,inset 0 -1px 3px #8ac5ff38,0 3px 9px #050e1766}
+.view-head{margin:34px 0 22px}
+#greeting{font-size:clamp(25px,2.4vw,33px);font-weight:640;max-width:54%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:-.05em}
+.select-shell,.sort{display:flex;align-items:center;position:relative;min-width:0;border-radius:40px}
+.select-shell select,.sort select{appearance:none;padding:0 40px;background:none;border:0;width:100%;border-radius:inherit;font-weight:550;text-overflow:ellipsis}
+.select-shell{width:min(260px,27vw);font-size:14px}
+.select-shell svg,.sort svg{pointer-events:none;position:absolute;left:14px;color:var(--muted)}
+.select-shell .i-down,.sort .i-down{left:auto;right:14px;width:15px}
+#quickSemesterBtn{flex:none;border-radius:24px;padding:0 17px 0 13px}
+.section{display:none;--slide:0px}
+.section.active{display:block;animation:enter .36s var(--ease)}
+#summary.active,#history.active{display:grid;grid-template-columns:minmax(0,1.62fr) minmax(340px,1fr);gap:22px;align-items:start}
+.primary-column,aside{display:grid;min-width:0;gap:20px}
+.hero,.auth-art{
+ position:relative;isolation:isolate;color:#fff;overflow:hidden;border-radius:var(--radius);
+ background:radial-gradient(ellipse 58% 134% at 102% 44%,#62e8fe,transparent 70%),
+ radial-gradient(ellipse 83% 97% at 25% 101%,#7161f7,transparent 75%),
+ linear-gradient(115deg,#164cc9 1%,#2269eb 39%,#4595ff 70%,#89b6ff);
+ box-shadow:0 15px 36px -14px #184bbf66, inset 0 1px 3px #fff7;
 }
-.scroll-divider{
-  height:1px;margin:12px auto 24px;max-width:0;
-  background:linear-gradient(90deg,transparent,var(--accent),transparent);
-  opacity:0;transition:max-width .8s ease,opacity .8s ease;
-}
-.scroll-scene.in-view + .scroll-divider{max-width:80%;opacity:.25}
+.dark .hero,.dark .auth-art{background:
+ radial-gradient(ellipse 48% 114% at 100% 26%,#0e8eb6,transparent 80%),
+ radial-gradient(ellipse 64% 100% at 22% 109%,#473bbe,transparent 80%),
+ linear-gradient(120deg,#0a2360,#153d9a 47%,#1469d1 85%);box-shadow:inset 0 1px 2px #bcdfff70,0 9px 30px #0002}
+.waves{position:absolute;width:109%;height:112%;left:-4%;top:-6%;z-index:-2;pointer-events:none;animation:drift 14s ease-in-out infinite alternate}
+.hero:before,.auth-art:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(100deg,#0b33856b,#0d3db53d 46%,transparent 73%);border:1px solid #ffffff50;border-radius:inherit}
+.hero{padding:0 16px 16px}
+.hero-main,.target-line,#overallNote,.metrics span{display:flex;align-items:center}
+.hero-main{justify-content:space-between;padding:24px 5% 22px 3%}
+.total h2{font-size:17px;font-weight:500;letter-spacing:-.02em}
+.value{font-size:clamp(58px,5.65vw,75px);font-weight:620;line-height:1.16;letter-spacing:-.072em;margin:4px 0 10px}
+.target-line{gap:12px;font-size:13px;font-weight:500}
+#overallNote{gap:6px;padding:5px 10px;border-radius:22px;border:1px solid #ffffff42;background:#09287d2b}
+#overallNote:before{background:#78ffe1}
+#overallNote.below:before{background:#ffcc88}
+.gauge{width:28%;max-width:170px;filter:drop-shadow(0 6px 9px #06378b33);overflow:visible}
+#progressArc{transition:stroke-dashoffset .94s var(--ease),opacity .24s;filter:drop-shadow(0 2px 3px #00388744)}
+#gaugeSymbol{filter:drop-shadow(0 3px 3px #1d4caa44)}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid #ffffff52;border-radius:19px;
+ background:linear-gradient(167deg,#ffffff1a,#416bca21),#092d7b75;box-shadow:inset 0 1px 2px #ffffff29;
+ backdrop-filter:blur(17px);-webkit-backdrop-filter:blur(17px);padding:13px 0}
+.metrics>div{padding-left:17%}
+.metrics>div+div{border-left:1px solid #ffffff40}
+.metrics span{gap:6px;font-size:13px;font-weight:500}
+.metrics .ico{width:16px;height:16px;stroke-width:2.1}
+.metrics .i-check{color:#94ffdf}.metrics .i-cross{color:#ffd6df}
+.metrics strong{display:block;font-size:27px;line-height:1.2;letter-spacing:-.045em;margin-top:4px}
 
-@media(prefers-reduced-motion:reduce){
-  .scroll-scene,.scroll-child{opacity:1;transform:none;filter:none;animation:none!important;transition:none}
-  .scroll-divider{opacity:1;max-width:80%}
-}
+/* Subjects, dates and activity */
+.panel-head h2 span{font-size:13px;vertical-align:2px;padding:3px 8px;border-radius:15px;font-weight:550;letter-spacing:0;background:var(--soft);color:var(--muted)}
+.sort{font-size:12px;color:var(--muted);background:var(--soft)}
+.sort select{min-height:36px;field-sizing:content;padding:0 29px 0 33px}
+.sort .ico{width:15px;left:11px}.sort .i-down{width:13px;left:auto;right:10px}
+.course-panel,.activity-panel{padding-bottom:9px}
+.course-panel .panel-head{margin-bottom:4px}
+.attention{border:0;background:color-mix(in srgb,currentColor 9%,transparent);color:var(--red);width:100%;margin:8px 0 0}
+.attention.watch{color:var(--amber)}
+.course{--ink:#246df0;--pastel:#e2efff}
+.color-1{--ink:#8753e6;--pastel:#f1eaff}
+.color-2{--ink:#008e85;--pastel:#d5f6f0}
+.color-3{--ink:#d9681b;--pastel:#ffeddc}
+.color-4{--ink:#d14b89;--pastel:#ffe3f2}
+.color-5{--ink:#5c65dc;--pastel:#e6e9ff}
+.course+.course,.recent-row+.recent-row,.history-row+.history-row{border-top:1px solid var(--line)}
+.course summary{display:grid;align-items:center;grid-template-columns:auto minmax(0,1fr) auto auto;gap:9px 14px;list-style:none;padding:18px 0;transition:transform .22s var(--ease)}
+.course summary::-webkit-details-marker{display:none}
+.course summary .i-down{grid-column:4;grid-row:1 / 3;width:17px;color:var(--muted);transition:transform .3s var(--ease)}
+.course[open] .i-down{transform:rotate(-180deg)}
+.subject-icon{grid-row:1 / 3;display:grid;place-items:center;width:46px;height:46px;border-radius:16px;color:var(--ink);
+ background:linear-gradient(150deg,#ffffff75,transparent 64%),var(--pastel);box-shadow:inset 0 0 0 1px #3348790a, inset 0 1px 2px #fff9}
+.subject-icon .ico{width:24px;height:24px;stroke-width:1.8}
+.dark .subject-icon{background:color-mix(in srgb,var(--ink) 23%,#171d30);color:color-mix(in srgb,var(--ink) 50%,white);box-shadow:inset 0 1px 2px #fff2}
+.course-title strong,.history-row strong,.recent-row strong{display:block;font-size:15px;font-weight:600;line-height:1.32;letter-spacing:-.025em}
+.subtitle{display:block;font-size:12px;color:var(--muted);margin-top:4px}
+.score{grid-row:1 / 3;grid-column:3;font-size:19px;font-weight:650;letter-spacing:-.04em;text-align:right;min-width:72px}
+.score.good{color:var(--text)}
+.score small{font-size:10px;letter-spacing:-.01em;color:inherit}
+.bar,.mini-progress{display:block;border-radius:12px;background:var(--line);height:5px;position:relative}
+.bar{grid-row:2;grid-column:2}
+.bar i,.mini-progress span{display:block;height:100%;background:var(--ink,var(--accent));border-radius:inherit}
+.bar i{background:linear-gradient(90deg,color-mix(in srgb,var(--ink) 65%,white),var(--ink))}
+.dark .bar i{filter:brightness(1.3)}
+.bar b{position:absolute;top:-1px;width:2px;bottom:-1px;background:var(--solid);border-radius:2px}
+.breakdown{padding:14px;background:var(--soft);border-radius:16px;margin-bottom:15px;animation:enter .28s var(--ease)}
+.target-options,.target-options label{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.target-options label,.numbers{font-size:12px;color:var(--muted)}
+.target-options select{color:var(--text);min-height:38px;padding:7px}
+.numbers{display:grid;grid-template-columns:repeat(5,1fr);text-align:center;margin:15px 0}
+.numbers span{display:flex;flex-direction:column-reverse;justify-content:flex-end}
+.numbers b{font-size:18px;color:var(--text)}
+.breakdown p{border-top:1px solid var(--line);padding-top:10px}
+.badge,.attendance-status{display:inline-flex;align-items:center;padding:5px 10px;border-radius:20px;white-space:nowrap;font-size:12px;font-weight:600}
+.good,.is-present,.status-btn.active.present{color:var(--green)}
+.bad,.is-absent,.status-btn.active.absent{color:var(--red)}
+.warn{color:var(--amber)}
+.neutral,.is-none{color:var(--muted)}
+.badge,.attendance-status,.status-btn.active,.recent-icon{background:color-mix(in srgb,currentColor 10%,transparent)}
+.calendar-head{gap:7px}
+.calendar-head h2{margin-right:auto}
+.calendar-head .round{min-height:36px;width:36px;height:36px;background:var(--soft);box-shadow:none;border:0}
+.calendar-head .ico{width:17px}
+.calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));row-gap:4px;margin:16px 0}
+.calendar>span{text-align:center;font-weight:550;font-size:12px;color:var(--muted);padding:4px 0}
+.calendar button{width:100%;max-width:44px;min-height:42px;justify-self:center;position:relative;padding:0 0 6px;border:0;background:transparent;border-radius:14px;font-weight:500;font-size:14px}
+.calendar button[aria-current=date]{box-shadow:inset 0 0 0 1.6px var(--accent);color:var(--accent)}
+.calendar button.picked{background:#215ede;color:white;box-shadow:0 4px 12px #2665e42b}
+.calendar button span{display:flex;position:absolute;bottom:6px;gap:3px}
+.legend{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:11px;color:var(--muted);border-top:1px solid var(--line);padding-top:16px}
+.legend span{display:flex;align-items:center;gap:5px}
+.legend i,.calendar i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--accent)}
+.calendar i{width:5px;height:5px}
+i.present{background:#05b888}i.absent{background:#fa6376}i.holiday{background:#efa929}i.cancel{background:#97a3b5}
+.picked i.present{background:#83ffda}.picked i.absent{background:#ffc0cd}
+.recent-row,.history-row{width:100%;padding:16px 0;background:none;border:0;border-radius:0;text-align:left;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;font-weight:500}
+.recent-row strong{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.recent-row small,.history-row small{font-weight:430;margin-top:4px}
+.recent-row>span:last-child{font-size:12px}
+.recent-icon{display:grid;place-items:center;width:36px;height:36px;border-radius:50%}
+.history-panel{grid-column:1/-1}
+.history-panel .date{color:var(--muted);width:105px}
+.chart-wrap{position:relative;flex:1;min-height:235px;margin:10px 0}
+.chart-wrap canvas{position:absolute;inset:0;width:100%;height:100%}
+.trend-panel{display:flex;flex-direction:column;align-self:stretch}
+#historyList{margin-top:12px}
+.empty{text-align:center;color:var(--muted);padding:36px 12px;line-height:1.7}
+.empty strong{font-size:17px;color:var(--text)}
+.empty button{margin:16px auto 0;display:flex}
+#summaryBody .empty{padding:26px 0}
+.offline-banner,.holiday-card{margin:18px 0;padding:15px;background:color-mix(in srgb,var(--amber) 11%,var(--solid));color:var(--amber);border-radius:16px}
+.offline-banner{display:none}.offline-banner.show{display:block}
+.holiday-title{font-weight:650;font-size:17px}
+.holiday-title span+span{margin-left:8px}
+.holiday-detail{margin-top:6px;font-size:13px}
+.section-head,.actions-inline,.settings-overview,.settings-heading{flex-wrap:wrap}
+#dayList h3{margin:24px 0 12px}
+.mark-head,.date-steps{display:flex;align-items:center;gap:16px}
+.date-steps{gap:7px}
+.date-steps .ico{width:17px}
+#dayList .class{display:grid;grid-template-columns:170px minmax(0,1fr) auto;align-items:center;gap:14px;padding:18px 0;border-top:1px solid var(--line)}
+.time,.type,.cancel-class-btn{font-size:12px;color:var(--muted)}
+.subject{font-size:15px;font-weight:600}
+.mini-progress{margin-top:9px;height:4px;max-width:260px}
+.controls,.status-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.attendance-status:not(.is-none),.attendance-status.unmarked{display:none}
+.status-btn:disabled:not(.active),.cancel-class-btn:disabled{display:none}
+.status-btn.active{opacity:1;border-color:transparent}
+.cancel-class-btn{background:transparent;border-color:transparent}
+.status-btn .ico{width:17px}
+.status-btn.present{color:var(--green)}.status-btn.absent{color:var(--red)}
+.status-btn:not(:disabled){background:color-mix(in srgb,currentColor 6%,transparent);border-color:color-mix(in srgb,currentColor 22%,transparent)}
+.undo-row-btn,#closeProfileBtn,.scroll-top{font-size:20px}
+.reset-row{margin-top:20px;text-align:right}
+.reset-row .danger{background:transparent;border:0;font-size:12px}
+.schedule{margin-top:22px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,184px),1fr));gap:12px}
+.day{border-radius:20px;padding:12px;background:var(--soft)}
+.day h3{margin:3px 4px 14px}
+.day .class{background:var(--fill);padding:13px;border-radius:14px;margin-top:8px;box-shadow:inset 3px 0 var(--ink,var(--accent))}
+.day .subject{margin:5px 0 0;font-size:14px}
+.day .time{color:var(--text);font-weight:600}
+.day .type{font-weight:450;margin-top:3px}
+.schedule .empty{grid-column:1/-1}
 
-
-.status-btn:disabled,.status-btn.locked{
-  opacity:.48;
-  cursor:not-allowed;
-  transform:none!important;
-  filter:saturate(.65);
-}
-.status-btn:disabled:hover{transform:none!important;box-shadow:none!important}
-.attendance-locked .attendance-status{font-weight:800}
-.attendance-locked{animation:lockFlash .55s ease-out}
-@keyframes lockFlash{
-  0%{box-shadow:0 0 0 0 rgba(91,92,240,.18)}
-  100%{box-shadow:0 0 0 10px rgba(91,92,240,0)}
-}
-
-
-
-
-.reset-btn{
- border:1px solid rgba(220,70,80,.22);
- background:var(--card);
- color:#c83f4a;
- padding:10px 15px;
- border-radius:12px;
- font-weight:800;
- cursor:pointer;
- transition:transform .25s ease,box-shadow .25s ease,background .25s ease;
-}
-.reset-btn:hover{
- transform:translateY(-2px);
- box-shadow:0 10px 24px rgba(200,63,74,.14);
- background:#fff7f7;
-}
-
-
-/* ===== Premium refinement pass ===== */
-:root{--shadow-sm:0 2px 8px rgba(20,30,60,.05);--shadow-md:0 10px 30px rgba(20,30,60,.075);--shadow-lg:0 24px 60px rgba(20,30,60,.13)}
-body{font-feature-settings:"cv11","ss01";-webkit-font-smoothing:antialiased}
-.brand h1,.section-head h2,.modal-head h3,.auth-box h2{font-family:'Lexend',Inter,system-ui,sans-serif}
-.brand h1{font-weight:800;letter-spacing:-1.4px;background:linear-gradient(135deg,var(--text) 35%,var(--accent) 130%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
-.card{box-shadow:var(--shadow-md);border-color:rgba(120,130,170,.14)}
-.dark .card{border-color:rgba(255,255,255,.06)}
-.card:hover,.summary-calendar-card:hover,.planner-card:hover,.history-card:hover,.timetable-card:hover{box-shadow:var(--shadow-lg)}
-button{transition:transform .18s cubic-bezier(.2,.8,.2,1),box-shadow .18s ease,background .18s ease,border-color .18s ease}
-button.primary{box-shadow:0 10px 24px rgba(91,92,240,.3)}
-button.primary:hover{box-shadow:0 14px 32px rgba(91,92,240,.4)}
-button:active{transform:translateY(0) scale(.97)}
-.stat{border-color:rgba(120,130,170,.14)}
-.stat .value{font-family:'Lexend',Inter,system-ui,sans-serif;letter-spacing:-.6px;font-variant-numeric:tabular-nums}
-.tab{transition:transform .18s cubic-bezier(.2,.8,.2,1),box-shadow .18s ease,background .25s ease,color .25s ease}
-.status-btn{transition:background .16s ease,color .16s ease}
-.toast{border-radius:15px;padding:11px 12px 11px 13px;gap:10px;align-items:center}
-.toast b{display:inline-grid;place-items:center;width:23px;height:23px;border-radius:50%;background:rgba(255,255,255,.15);font-size:12px;flex-shrink:0}
-.toast-action{margin-left:2px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.24);color:#fff;padding:6px 11px;border-radius:9px;font-size:11px;font-weight:800;white-space:nowrap}
-.toast-action:hover{background:rgba(255,255,255,.28);transform:none;box-shadow:none}
-.undo-row-btn{width:33px;height:33px;border-radius:10px;color:var(--accent);border-color:rgba(91,92,240,.22);background:rgba(91,92,240,.07);flex-shrink:0}
-.undo-row-btn:hover{background:rgba(91,92,240,.14)}
-.undo-last-btn{color:var(--accent);border-color:rgba(91,92,240,.22)}
-.undo-last-btn:disabled{opacity:.4;cursor:not-allowed;transform:none!important;box-shadow:none!important}
-::selection{background:rgba(91,92,240,.22)}
-::-webkit-scrollbar{width:10px;height:10px}
-::-webkit-scrollbar-thumb{background:rgba(120,130,170,.28);border-radius:99px;border:2px solid transparent;background-clip:padding-box}
-::-webkit-scrollbar-thumb:hover{background:rgba(120,130,170,.44);background-clip:padding-box}
-.auth-box{animation:modalIn .35s cubic-bezier(.2,.8,.2,1)}
-
-
-.user{display:inline-flex;align-items:center;gap:7px;padding:7px 11px;background:var(--card);color:var(--text);border-color:var(--line);font-size:11px;font-weight:800}
-.mail-icon{width:19px;height:19px;display:inline-grid;place-items:center;border-radius:6px;background:rgba(91,92,240,.10);color:var(--accent);font-size:11px;flex:0 0 auto}
-#userEmail{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
-.theme-toggle{min-width:92px;height:42px;display:inline-flex;align-items:center;justify-content:center;gap:7px;border-radius:12px;background:linear-gradient(135deg,rgba(91,92,240,.10),rgba(124,58,237,.08));border-color:rgba(91,92,240,.20);color:var(--text);font-size:11px;font-weight:850;white-space:nowrap}
-.theme-toggle .theme-icon{font-size:16px;line-height:1}
-.theme-toggle:hover{background:linear-gradient(135deg,rgba(91,92,240,.16),rgba(124,58,237,.13));box-shadow:0 8px 20px rgba(91,92,240,.12)}
-/* ===== Mobile UI refinement ===== */
-@media (max-width: 620px) {
-  .container { padding: 12px 10px 28px; }
-  .topbar { gap: 10px; padding-bottom: 14px; }
-  .brand h1 { font-size: 25px; line-height: 1.15; }
-  .sub { font-size: 12px; line-height: 1.4; }
-  .identity { gap: 6px; margin-top: 8px; }
-  .chip { font-size: 10px; padding: 6px 9px; }
-
-  /* Header actions: two clean rows instead of a stretched/empty layout. */
-  .actions {
-    width: 100%;
-    display: grid;
-    grid-template-columns: minmax(0,1fr) minmax(0,1fr);
-    align-items: center;
-    gap: 7px;
-  }
-  .cloud {
-    grid-column: 1;
-    grid-row: 1;
-    width: 100%;
-    min-width: 0;
-    justify-content: center;
-  }
-  .user {
-    grid-column: 2;
-    grid-row: 1;
-    width: 100%;
-    max-width: none;
-    min-width: 0;
-    justify-content: flex-start;
-  }
-  #signoutBtn {
-    grid-column: 1;
-    grid-row: 2;
-    width: 100%;
-    min-width: 0;
-    white-space: nowrap;
-    height: 42px;
-  }
-  #themeBtn {
-    grid-column: 2;
-    grid-row: 2;
-    width: 100%;
-    min-width: 0;
-    height: 42px;
-    padding: 0 12px;
-    flex-shrink: 0;
-    justify-content: center;
-  }
-  #themeBtn #themeLabel { display: inline; }
-  #themeBtn .theme-icon { font-size: 16px; }
-
-  .grid { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; }
-  .stat { min-width: 0; padding: 13px; }
-  .stat .label { font-size: 10px; }
-  .stat .value { font-size: 21px; }
-  .stat .mini { font-size: 9px; line-height: 1.3; }
-
-  .tabs { gap: 5px; overflow-x: auto; scrollbar-width: none; }
-  .tabs::-webkit-scrollbar { display: none; }
-  .tab { flex: 0 0 auto; white-space: nowrap; font-size: 10px; padding: 9px 11px; }
-
-  .section { padding: 13px; }
-  .section-head { align-items: flex-start; gap: 10px; }
-  .section-head h2 { font-size: 18px; }
-  .section-head p { font-size: 11px; line-height: 1.45; }
-
-  #summary .section-head { flex-direction: column; }
-  #summary .section-head button { width: 100%; }
-
-  #daily .section-head { flex-direction: column; }
-  #daily .section-head .actions-inline { width: 100%; }
-  #daily .actions-inline { justify-content: space-between; }
-  #datePicker { flex: 1; min-width: 0; }
-  .reset-btn { padding: 9px 11px; }
-
-  #dayList .class { padding: 13px; }
-  #dayList .subject { font-size: 13px; line-height: 1.35; }
-  .controls { flex-wrap: wrap; gap: 7px; }
-  .status-actions { width: 100%; }
-  .status-btn { flex: 1; min-width: 0; padding: 9px 5px; font-size: 11px; }
-  .attendance-status { margin-left: 0; flex: 1; justify-content: center; }
-
-  .summary-calendar-card { padding: 12px; }
-
-  /* The summary is intentionally wider than the phone: scroll it horizontally. */
-  .table-wrap {
-    width: 100%;
-    overflow-x: auto;
-    overflow-y: hidden;
-    border: 1px solid var(--line);
-    border-radius: 14px;
-    background: var(--card);
-  }
-  .table-wrap table {
-    width: 1040px;
-    min-width: 1040px;
-    table-layout: fixed;
-  }
-  .table-wrap th,
-  .table-wrap td {
-    box-sizing: border-box;
-    padding: 11px 10px;
-    vertical-align: middle;
-    white-space: nowrap;
-  }
-  .table-wrap th:nth-child(1),
-  .table-wrap td:nth-child(1) { width: 245px; }
-  .table-wrap th:nth-child(2),
-  .table-wrap td:nth-child(2) { width: 70px; }
-  .table-wrap th:nth-child(3),
-  .table-wrap td:nth-child(3) { width: 78px; }
-  .table-wrap th:nth-child(4),
-  .table-wrap td:nth-child(4) { width: 70px; }
-  .table-wrap th:nth-child(5),
-  .table-wrap td:nth-child(5) { width: 175px; }
-  .table-wrap th:nth-child(6),
-  .table-wrap td:nth-child(6) { width: 82px; }
-  .table-wrap th:nth-child(7),
-  .table-wrap td:nth-child(7) { width: 105px; }
-  .table-wrap th:nth-child(8),
-  .table-wrap td:nth-child(8) { width: 100px; }
-  .table-wrap th:nth-child(9),
-  .table-wrap td:nth-child(9) { width: 115px; }
-
-  .table-wrap td:first-child,
-  .table-wrap th:first-child {
-    position: sticky;
-    left: 0;
-    z-index: 3;
-    background: var(--card);
-    box-shadow: 3px 0 0 rgba(120,130,170,.12);
-  }
-  .table-wrap thead th:first-child { z-index: 5; }
-  .table-wrap .subject-name {
-    white-space: normal;
-    line-height: 1.25;
-  }
-  .table-wrap td:nth-child(5) {
-    white-space: nowrap;
-    overflow: hidden;
-  }
-  .table-wrap td:nth-child(5) .ring {
-    display: inline-grid;
-    vertical-align: middle;
-    margin-right: 5px;
-  }
-  .table-wrap td:nth-child(5) > b {
-    display: inline-block;
-    vertical-align: middle;
-    min-width: 43px;
-    font-variant-numeric: tabular-nums;
-  }
-  .table-wrap td:nth-child(5) .progress {
-    width: 145px;
-    min-width: 145px;
-    margin-top: 7px;
-  }
-  .table-wrap td:nth-child(6) select {
-    width: 55px;
-    min-width: 55px;
-    padding: 6px 5px;
-  }
-  .table-scroll-hint {
-    margin-top: 9px;
-    font-size: 10px;
-  }
-
-  .planner-grid { grid-template-columns: 1fr; }
-
-  .toast { left: 10px; right: 10px; bottom: 12px; max-width: none; }
-}
-
-/* Keep the table robust on desktop/tablet too: numeric columns never collapse into each other. */
-.table-wrap th,
-.table-wrap td { vertical-align: middle; }
-.table-wrap td:nth-child(2),
-.table-wrap td:nth-child(3),
-.table-wrap td:nth-child(4),
-.table-wrap td:nth-child(6),
-.table-wrap td:nth-child(8),
-.table-wrap td:nth-child(9) { white-space: nowrap; }
-.table-wrap td:nth-child(5) { min-width: 160px; }
-
-/* ===== Final mobile + dark visual refinement ===== */
-:root{
-  --dark-bg:#0a0f1c;
-  --dark-card:#121a2a;
-  --dark-card-2:#172136;
-  --dark-line:#2a3650;
-  --dark-text:#f1f5ff;
-  --dark-muted:#9aa8bf;
-}
-body.dark{
-  background:
-    radial-gradient(circle at 8% 0%,rgba(91,92,240,.20),transparent 30%),
-    radial-gradient(circle at 95% 8%,rgba(124,58,237,.16),transparent 28%),
-    var(--dark-bg);
-  color:var(--dark-text);
-}
-body.dark .card,
-body.dark .summary-calendar-card,
-body.dark .result-card,
-body.dark .class,
-body.dark .cal-day,
-body.dark .field input,
-body.dark .field select,
-body.dark .table-wrap{
-  background:linear-gradient(145deg,var(--dark-card),#101827);
-  border-color:var(--dark-line);
-  color:var(--dark-text);
-}
-body.dark .chip,
-body.dark .user,
-body.dark button:not(.primary):not(.tab.active),
-body.dark .tabs{
-  background:#111a2b;
-  border-color:var(--dark-line);
-  color:var(--dark-text);
-}
-body.dark .cloud.online{background:#102b21;color:#69dfa0;border-color:#1d5a43}
-body.dark .erp{background:#171c3d;color:#aeb4ff;border-color:#303872}
-body.dark th{background:#121a2a;color:#9aa8bf}
-body.dark td{border-color:#2a3650}
-body.dark .table-wrap tbody tr:nth-child(even){background:rgba(255,255,255,.025)}
-body.dark .table-wrap tbody tr:hover{background:rgba(112,114,255,.10)}
-body.dark .table-wrap td:first-child,
-body.dark .table-wrap th:first-child{background:#121a2a}
-body.dark .table-wrap thead th{box-shadow:0 1px 0 #2a3650}
-body.dark .theme-toggle{
-  background:linear-gradient(135deg,#1c2344,#241b3d);
-  border-color:#424b78;
-  color:#f5f7ff;
-  box-shadow:0 8px 22px rgba(0,0,0,.22);
-}
-body.dark .theme-toggle:hover{background:linear-gradient(135deg,#242c52,#30234c)}
-body.dark .stat:after{background:rgba(130,140,255,.10)}
-body.dark .progress{background:#263149}
-body.dark .ring{background:conic-gradient(var(--ring,#7b7cff) var(--deg,0deg),#303a52 0)}
-body.dark .ring:after{background:#121a2a}
-body.dark .good{background:#102b20;color:#79e3a6}
-body.dark .warn{background:#302711;color:#ffd36a}
-body.dark .bad{background:#32171e;color:#ff8f9d}
-
-@media (max-width:620px){
-  .container{padding:12px 12px 30px}
-  .topbar{gap:10px}
-  .identity{gap:6px}
-  .actions{
-    width:100%;
-    display:grid;
-    grid-template-columns:minmax(0,1fr) minmax(0,1fr);
-    gap:8px;
-    align-items:stretch;
-  }
-  .actions .cloud{
-    grid-column:1 / -1;
-    grid-row:1;
-    width:100%;
-    min-height:40px;
-    justify-content:center;
-  }
-  #signoutBtn{
-    grid-column:1;
-    grid-row:2;
-    width:100%;
-    height:46px;
-    border-radius:14px;
-    font-size:13px;
-    font-weight:800;
-  }
-  #themeBtn{
-    grid-column:2;
-    grid-row:2;
-    width:100%;
-    height:46px;
-    min-width:0;
-    border-radius:14px;
-    padding:0 14px;
-    font-size:13px;
-    font-weight:850;
-  }
-  #themeBtn .theme-icon{font-size:18px}
-
-  /* Clean horizontal table: no sticky first column on small screens. */
-  .table-wrap{
-    overflow-x:auto;
-    overflow-y:hidden;
-    border:1px solid var(--line);
-    border-radius:16px;
-    box-shadow:0 5px 18px rgba(20,30,55,.06);
-    -webkit-overflow-scrolling:touch;
-    scrollbar-color:rgba(120,130,170,.45) transparent;
-  }
-  .table-wrap table{
-    width:905px;
-    min-width:905px;
-    table-layout:fixed;
-  }
-  .table-wrap th,.table-wrap td{
-    padding:12px 11px;
-    font-size:12px;
-    vertical-align:middle;
-  }
-  .table-wrap th{font-size:10px}
-  .table-wrap th:nth-child(1),.table-wrap td:nth-child(1){width:205px}
-  .table-wrap th:nth-child(2),.table-wrap td:nth-child(2){width:60px}
-  .table-wrap th:nth-child(3),.table-wrap td:nth-child(3){width:75px}
-  .table-wrap th:nth-child(4),.table-wrap td:nth-child(4){width:65px}
-  .table-wrap th:nth-child(5),.table-wrap td:nth-child(5){width:150px}
-  .table-wrap th:nth-child(6),.table-wrap td:nth-child(6){width:75px}
-  .table-wrap th:nth-child(7),.table-wrap td:nth-child(7){width:95px}
-  .table-wrap th:nth-child(8),.table-wrap td:nth-child(8){width:85px}
-  .table-wrap th:nth-child(9),.table-wrap td:nth-child(9){width:95px}
-  .table-wrap td:first-child,.table-wrap th:first-child{
-    position:static;
-    box-shadow:none;
-    border-right:1px solid var(--line);
-  }
-  .table-wrap .subject-name{white-space:normal;line-height:1.3;font-size:12px}
-  .table-wrap .sub{font-size:10px}
-  .table-wrap td:nth-child(5){overflow:visible;white-space:nowrap;min-width:0}
-  .table-wrap td:nth-child(5) .ring{width:38px;height:38px;margin-right:4px}
-  .table-wrap td:nth-child(5) .ring b{font-size:8px}
-  .table-wrap td:nth-child(5)>b{min-width:40px;font-size:11px}
-  .table-wrap td:nth-child(5) .progress{width:118px;min-width:118px;height:6px;margin-top:6px}
-  .table-wrap td:nth-child(6) select{width:52px;min-width:52px}
-  .table-scroll-hint{display:flex!important;margin-top:10px;font-size:10px}
-
-  /* Dark mode mobile cards stay separated and readable. */
-  body.dark .tabs{background:rgba(10,15,28,.94);border-color:#26324a}
-  body.dark .table-wrap{box-shadow:0 8px 24px rgba(0,0,0,.25)}
-}
-.semester-picker{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 14px}
-.semester-picker select{max-width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:10px;color:var(--text);background:var(--card)}
-.settings-overview,.settings-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-.settings-overview{margin:14px 0}
-.settings-heading h3,.settings-group h3{margin:0}
-.settings-fields,.settings-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;align-items:end}
-.settings-group{margin:16px 0}
-.settings-row{padding:10px 0;border-bottom:1px solid var(--line)}
-.settings-row input,.settings-row select{width:100%;min-width:0}
-.settings-row .settings-remove{justify-self:start}
-#semesterForm[hidden]{display:none}
-#settingsError{margin:10px 0}
-:root{
- --glass-solid:#f6f8fb;--glass-tint:rgba(255,255,255,.72);--glass-highlight:rgba(255,255,255,.9);
- --glass-shadow:0 12px 38px rgba(31,50,81,.10);--glass-contour:rgba(71,113,145,.13);
- --accent:#435ac1;--accent2:#5f51b0;
- --app-wallpaper:radial-gradient(ellipse at 0% 0%,#e3edff,transparent 50%),
-   radial-gradient(ellipse at 95% 14%,#dbf6f1,transparent 47%),
-   radial-gradient(ellipse at 82% 83%,#ebe1ff,transparent 50%),#f0f4fa;
-}
-body.dark{
- --glass-solid:#111c31;--glass-tint:rgba(21,34,56,.84);--glass-highlight:rgba(193,218,255,.14);
- --glass-shadow:0 16px 42px rgba(1,8,25,.32);--glass-contour:rgba(190,216,255,.13);
- --app-wallpaper:radial-gradient(ellipse at 4% 0%,#222d57,transparent 51%),
-   radial-gradient(ellipse at 97% 17%,#133c43,transparent 47%),
-   radial-gradient(ellipse at 83% 90%,#2a254d,transparent 51%),#0c1425;
-}
-body,body.dark{background:var(--app-wallpaper);background-attachment:fixed}
-[hidden]{display:none!important}
-.topbar{padding-top:12px}
-.brand h1{font-size:clamp(26px,5vw,40px);letter-spacing:-.055em}
-.brand .sub{color:var(--muted);font-weight:650}
-.brand-mark{display:grid;place-items:center;width:48px;height:48px;margin-bottom:12px;border-radius:16px;
- color:white;font-size:22px;font-weight:850;background:linear-gradient(145deg,#6385e7,#5751af);
- box-shadow:inset 0 2px 5px rgba(255,255,255,.32),0 6px 18px rgba(64,70,155,.24)}
-.card,.tabs,.semester-picker,.auth-box.glass-auth,dialog.profile-dialog,
-body.dark .card,body.dark .tabs,body.dark .auth-box.glass-auth,body.dark dialog.profile-dialog{
- background:var(--glass-solid);background:var(--glass-tint);border:1px solid var(--glass-highlight);
- box-shadow:inset 0 0 0 1px var(--glass-contour),var(--glass-shadow);
- -webkit-backdrop-filter:blur(18px) saturate(145%);backdrop-filter:blur(18px) saturate(145%);
-}
-.card.stat,.section.card,.auth-box.glass-auth,.profile-dialog{border-radius:24px}
-.card.stat{box-shadow:inset 0 0 0 1px var(--glass-contour),0 6px 22px rgba(26,45,71,.07)}
-.card.stat .value{letter-spacing:-.055em;font-variant-numeric:tabular-nums}
-.semester-picker{justify-content:space-between;padding:10px 12px 10px 16px;border-radius:19px;gap:10px}
-.semester-picker .semester-field{display:flex;align-items:center;flex:1;gap:10px;min-width:0}
-.semester-picker select{min-width:0;max-width:min(100%,440px);flex:1}
-.semester-picker button{flex-shrink:0}
-.tabs{border-radius:19px;padding:6px;gap:6px}
-.tabs .tab{border-radius:14px;min-height:44px}
-.tabs .tab.active,body.dark .tabs .tab.active{background:linear-gradient(145deg,#4960c6,#5a51b0);color:#fff;
- border-color:transparent;box-shadow:inset 0 1px 3px rgba(255,255,255,.4),0 4px 10px rgba(56,65,147,.22)}
-button{transition:transform .16s cubic-bezier(.22,.8,.3,1),box-shadow .18s ease,background-color .18s ease}
-button:not(:disabled):active{transform:scale(.97)}
-button:disabled{cursor:default}
-:is(button,input,select):focus-visible{outline:2px solid #6883e0;outline-offset:3px}
-.section.active{animation:glass-enter .25s cubic-bezier(.2,.8,.24,1) both}
-@keyframes glass-enter{from{opacity:0;transform:translateY(7px) scale(.995)}to{opacity:1;transform:translateY(0) scale(1)}}
-body.auth-loading .auth-gate,.auth-gate{
- padding:24px 16px;background:var(--app-wallpaper);overflow:auto;align-items:safe center;justify-items:center;
-}
-.auth-box.glass-auth{width:min(100%,450px);padding:clamp(20px,5vw,32px);position:relative;isolation:isolate;
- animation:glass-enter .34s cubic-bezier(.2,.8,.24,1) both}
-.auth-box.glass-auth::before{
- content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;
- background:radial-gradient(ellipse 78% 44% at 28% 0%,var(--glass-highlight),transparent);
-}
-.auth-brand strong{font-size:17px;letter-spacing:-.025em}
-.auth-box h2,.profile-dialog h2{font-size:clamp(24px,6vw,32px);letter-spacing:-.05em;margin:0}
-.auth-box input,.profile-fields input{min-height:44px;border-radius:13px}
+/* Semester editor, profile and authentication */
+.settings-overview{background:var(--soft);padding:18px;border-radius:18px;margin-top:20px}
+#settingsAvailability:not(:empty){margin-top:14px}
+#settingsSemesterName{font-size:16px}
+#semesterFormTitle{margin:22px 0 12px;font-size:20px}
+.settings-group{margin:24px 0}
+.settings-group .settings-heading button{color:var(--accent)}
+.settings-fields,.settings-row{display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px;align-items:end}
+.settings-row{grid-template-columns:2fr 1fr 1fr auto;border-bottom:1px solid var(--line);padding:16px 0}
+#editSessions .settings-row{grid-template-columns:1fr 1.5fr 1fr 1fr 1fr auto}
+#editHolidays .settings-row{grid-template-columns:1fr 2fr 1fr auto}
+.field,.auth-box label{display:block;font-size:12.5px;font-weight:550;color:var(--muted);min-width:0}
+.field input,.field select,.auth-box input{width:100%;display:block;margin-top:6px;font-size:14px;font-weight:450;color:var(--text)}
+.settings-remove{border:0;background:none}
+.profile-dialog{color:var(--text);background:var(--solid);width:min(420px,94%);padding:24px;max-height:92dvh}
+.profile-dialog[open]{animation:enter .32s var(--ease)}
+.profile-dialog::backdrop{background:#010d2c69;backdrop-filter:blur(8px)}
+.profile-fields{display:grid;gap:14px;margin:18px 0}
+#profileEmail{margin-top:5px}
+#signoutBtn{background:none;border:none}
+.profile-identity{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;font-size:12px;color:var(--muted)}
+.auth-gate{display:grid;place-items:center;min-height:100vh;min-height:100dvh;padding:24px 14px}
+.auth-box{padding:9px;width:min(440px,100%);box-shadow:var(--shadow),0 28px 64px #16407814;animation:enter .45s var(--ease)}
+.auth-art{border-radius:21px;padding:26px;display:flex;align-items:center;gap:10px;min-height:124px}
+.auth-art .waves{width:120%;left:0}
+.auth-art .brand-mark,.auth-art .theme{background:#ffffff30;border:1px solid #ffffff50;box-shadow:inset 0 1px 2px #fff6;color:white;backdrop-filter:blur(14px)}
+.auth-art .theme{margin-left:auto}
+.auth-content{padding:26px 22px 12px}
+.auth-content h2{font-size:29px;letter-spacing:-.055em}
+.auth-content p{margin-top:5px}
+.auth-box label{margin:16px 0 0}
+.auth-box input{min-height:48px}
 .password-field{position:relative}
-.password-field input{padding-right:75px}
-.password-field button{position:absolute;right:5px;top:50%;transform:translateY(-50%);padding:6px 9px;font-size:12px}
-.password-field button:not(:disabled):active{transform:translateY(-50%) scale(.97)}
-.auth-actions{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:5px}
-.auth-actions button,body.dark .auth-actions button:not(.primary){padding:8px 4px;font-size:13px;background:none;border:0;min-height:38px}
-.auth-submit{min-height:44px}
-.auth-error{color:#8a3b2f}
-body.dark .auth-error{color:#f8b4a5}
-.auth-error:not(:empty){margin-top:10px}
-dialog.profile-dialog{color:var(--text);width:min(92%,440px);padding:22px}
-.profile-dialog::backdrop{background:rgba(10,23,46,.43);backdrop-filter:blur(6px)}
-.profile-fields{display:grid;gap:11px;margin:15px 0}
-.profile-dialog[open]{animation:glass-enter .25s cubic-bezier(.2,.8,.24,1) both}
-@media(max-width:620px){
- .tabs{border-radius:16px}
- .semester-picker{padding:8px}
- .semester-picker .semester-field{gap:6px}
- .semester-picker label{font-size:13px}
- .semester-picker button{font-size:12px;padding:9px}
- .semester-picker select{font-size:13px}
- .auth-gate{background-attachment:scroll}
+.password-field input{padding-right:70px}
+.password-field button{position:absolute;inset:0 15px 0 auto}
+.auth-submit{width:100%;margin-top:19px;min-height:48px;font-size:15px}
+.auth-error:not(:empty){font-size:13px;color:var(--text);margin:14px 0;padding:12px;background:var(--soft);border-radius:12px}
+.auth-actions{margin-top:8px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+footer{max-width:640px;text-align:center;margin:26px auto 0;color:var(--muted);font-size:12px;line-height:1.7;text-wrap:balance}
+.scroll-top{background:var(--solid);position:fixed;right:18px;bottom:22px;z-index:4;display:none;box-shadow:var(--shadow)}
+.scroll-top.show{display:grid;place-items:center}
+.toast{position:fixed;left:50%;translate:-50%;bottom:24px;display:flex;align-items:center;gap:10px;width:max-content;max-width:90%;
+ background:#101e34eb;color:#fff;padding:12px 20px;z-index:12;border-radius:24px;
+ border:1px solid #ffffff30;box-shadow:0 10px 27px #0c254435;backdrop-filter:blur(15px);animation:enter .27s var(--ease)}
+.toast b,.toast-action{color:#8dffe0}
+.toast-action{background:none;border:0;margin:-10px -11px -10px 0}
+.toast.hide{opacity:0;transition:opacity .24s}
+@media(hover:hover){
+ button:enabled:hover:not(.primary,.tab,.picked,#quickSemesterBtn){background-color:var(--soft)}
+ .tab:not(.active):hover{color:var(--text)}
+ summary:hover .course-title strong{color:var(--accent)}
+ .primary:enabled:hover,#quickSemesterBtn:enabled:hover{filter:brightness(1.08)}
 }
-@media(prefers-reduced-motion:reduce){
- *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
-}
-.semester-picker,.card.stat{position:relative;isolation:isolate}
-.semester-picker::after,.card.stat::after,body.dark .card.stat::after{
- content:"";position:absolute;z-index:-1;inset:0;width:auto;height:auto;border-radius:inherit;pointer-events:none;
- background:repeating-radial-gradient(ellipse 38% 78% at 105% -35%,
-   transparent 0 14px,var(--glass-contour) 15px 16px,transparent 17px 24px);
- mask-image:linear-gradient(90deg,transparent 32%,#000 100%);
-}
-.brand,.identity{min-width:0}
-.identity .chip{max-width:100%;overflow-wrap:anywhere}
-@media(max-width:620px){
- .actions{grid-template-columns:repeat(3,minmax(0,1fr))}
- .semester-picker label{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
- .semester-picker select{min-height:38px}
- #profileBtn,#themeBtn,#signoutBtn{grid-row:2;width:100%;min-height:44px}
- #profileBtn{grid-column:1}
- #themeBtn{grid-column:2}
- #signoutBtn{grid-column:3}
+/* Motion also works when the system asks for less movement. */
+@keyframes enter{from{opacity:0;transform:translate(var(--slide,0px),8px) scale(.994)}to{opacity:1;transform:none}}
+@keyframes lift{0%{transform:scale(.88)}50%{transform:translateY(-2px) scale(1.12)}100%{transform:none}}
+@keyframes breathe{to{opacity:.3}}
+@keyframes rotateIn{from{opacity:.2;transform:rotate(-60deg) scale(.7)}}
+@keyframes drift{from{transform:translate(-1.2%,1%) scale(1.02)}to{transform:translate(2%,-2%) scale(1.055)}}
+@media (prefers-reduced-motion:reduce){
+ *,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+ button:active:not(:disabled),summary:active{transform:none}
 }
 
-/* Gallery inspired dark surfaces and motion */
-body.dark{
- --bg:#09090b;--card:#17171a;--text:#f4f4f5;--muted:#a1a1aa;--line:#2b2b30;
- --accent:#8ba5ff;--accent2:#a78bfa;--shadow:0 18px 46px rgba(0,0,0,.38);
- background:
-  radial-gradient(ellipse at 12% 0%,rgba(88,112,255,.16),transparent 38%),
-  radial-gradient(ellipse at 96% 10%,rgba(139,92,246,.12),transparent 34%),#09090b;
+/* Keep the dashboard visible on a typical 13-inch laptop. */
+@media(min-width:1121px) and (max-height:830px){
+ .container{padding-top:14px}
+ .view-head{margin:13px 0}
+ #greeting{font-size:28px}
+ .primary-column,aside{gap:16px}
+ .hero{padding-bottom:12px}
+ .hero-main{padding:14px 6% 14px 2%}
+ .gauge{max-width:132px}
+ .value{font-size:59px;margin:2px 0 6px}
+ .total h2{font-size:15px}
+ .metrics{padding:10px 0}
+ .metrics strong{font-size:24px;margin-top:2px}
+ .glass.course-panel,.glass.activity-panel{padding:13px 22px 3px}
+ .course summary{padding:11px 0;row-gap:6px}
+ .subject-icon{width:40px;height:40px;border-radius:14px}
+ .calendar-panel{padding:15px 20px}
+ .calendar{row-gap:2px;margin:10px 0}
+ .calendar button{min-height:38px}
+ .legend{padding-top:11px}
+ .recent-row{padding:11px 0}
 }
-body.dark .card,body.dark .tabs,body.dark .summary-calendar-card,body.dark .result-card,
-body.dark .table-wrap,body.dark .class,body.dark .cal-day,body.dark .auth-box.glass-auth{
- background:rgba(23,23,26,.9);border-color:rgba(255,255,255,.09);
- box-shadow:inset 0 1px rgba(255,255,255,.035),0 12px 32px rgba(0,0,0,.22);
- -webkit-backdrop-filter:blur(18px) saturate(130%);backdrop-filter:blur(18px) saturate(130%);
+/* Compact laptops and tablets */
+@media(max-width:1120px){
+ .container{width:95%}
+ .brand h1 span{display:none}
+ .glass{padding:19px}
+ .tab{font-size:12px;gap:4px}
+ .tabs{width:60vw}
+ #summary.active,#history.active{gap:16px;grid-template-columns:minmax(0,1.5fr) minmax(339px,1fr)}
+ .legend{gap:7px 10px;font-size:10px}
+ .course summary{gap:8px 11px}
+ .metrics>div{padding-left:13%}
+ #dayList .class{grid-template-columns:minmax(140px,1fr) minmax(0,2fr)}
+ #dayList .controls{grid-column:1/-1}
 }
-body.dark .tabs{padding:6px;border-radius:999px}
-body.dark .tab{border-color:transparent;background:transparent}
-body.dark .tab.active{background:linear-gradient(135deg,#6887ff,#9a71ee);box-shadow:0 5px 18px rgba(104,135,255,.25)}
-body.dark button:not(.tab):not(.status-btn){border-color:rgba(255,255,255,.1)}
-body.dark input,body.dark select{background:#111114;border-color:#34343a;color:#f4f4f5}
-body.dark .chip,body.dark .cloud{background:#1b1b20;color:#d4d4d8;border-color:#33333a}
-body.dark .cloud.online{background:#10271c;color:#8be3ad;border-color:#205b39}
-body.dark .cloud.sync{background:#171f39;color:#b6c5ff;border-color:#34467e}
-body.dark .cloud.offline{background:#2a2111;color:#ffd58a;border-color:#5a4217}
-body.dark th,body.dark .table-wrap td:first-child,body.dark .table-wrap th:first-child{background:#17171a}
-body.dark .status-actions{background:#101013;border-color:#303036}
-body.dark .status-btn.active.present{background:#143321;color:#9ae6b4}
-body.dark .status-btn.active.absent{background:#35191d;color:#ffb4bc}
-body.dark .is-present{background:#12291b;color:#9ae6b4;border-color:#215535}
-body.dark .is-absent{background:#32191d;color:#ffb4bc;border-color:#5a252c}
-body.dark .is-none{background:#202024;color:#c4c4cc;border-color:#393940}
-body.dark .calendar-holiday{background:#2b2415!important;border-color:#5b4821!important}
-body.dark .calendar-cancelled{background:#202024!important;border-color:#393940!important}
-button:not(:disabled),.cal-day,.class{transition:transform .2s cubic-bezier(.2,.8,.2,1),box-shadow .22s ease,border-color .22s ease}
-button:not(:disabled):active{transform:scale(.96)}
-.section.active{animation:galleryReveal .32s cubic-bezier(.2,.8,.2,1) both}
-@keyframes galleryReveal{from{opacity:0;transform:translateY(10px) scale(.99)}to{opacity:1;transform:none}}
-#planner,#plannerModal{display:none!important}
-@media(max-width:620px){
- .tabs{position:sticky;top:auto;bottom:calc(8px + env(safe-area-inset-bottom));z-index:100;
-  margin:12px auto 14px;width:max-content;max-width:100%;padding:6px;gap:3px;
-  border:1px solid var(--line);border-radius:999px;background:rgba(245,247,251,.9);
-  -webkit-backdrop-filter:blur(18px) saturate(145%);backdrop-filter:blur(18px) saturate(145%);
-  box-shadow:0 10px 30px rgba(0,0,0,.18)}
- .tab{flex:0 1 auto;min-width:0;padding:10px 9px;border-radius:999px;font-size:10px;white-space:nowrap}
- .container{padding-bottom:calc(42px + env(safe-area-inset-bottom))}
- body.dark .tabs{background:rgba(20,20,23,.88)}
+@media(max-width:960px){
+ .tab{flex-direction:column;font-size:11px;gap:3px;min-height:48px}
+ .hero{padding:0 12px 12px}
+ .hero-main{padding:22px 3%}
+ .total h2{font-size:15px}
+ .value{font-size:52px}
+ .metrics span{font-size:12px}
+ .metrics>div{padding-left:10%}
+ .metrics strong{font-size:24px}
+ .metrics .ico{width:14px}
+ .settings-row,#editHolidays .settings-row,#editSessions .settings-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .settings-remove{justify-self:end}
+ .course-title strong{font-size:14px}
+ .course summary{gap:7px 9px}
+ .subject-icon{width:39px;height:39px;border-radius:13px}
+ .score{min-width:54px;font-size:16px}
+ .target-line{font-size:12px;gap:8px}
 }
-@media(prefers-reduced-motion:reduce){
- .section.active{animation:none}
- button:not(:disabled),.cal-day,.class{transition:none}
+/* The dock stays outside every scrolling or animated panel. */
+@media(max-width:820px){
+ :root{--radius:24px}
+ html{scroll-padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))}
+ .container{width:min(94%,640px);padding:calc(15px + env(safe-area-inset-top,0px)) 0 calc(110px + env(safe-area-inset-bottom,0px))}
+ .tabs{
+   position:fixed;inset:auto 0 calc(12px + env(safe-area-inset-bottom,0px));margin:auto;z-index:10;
+   width:min(calc(100% - 24px),460px);border-radius:38px;background:linear-gradient(140deg,#ffffff32,transparent 52%),var(--dock);
+   backdrop-filter:blur(25px) saturate(172%);-webkit-backdrop-filter:blur(25px) saturate(172%);
+   box-shadow:inset 0 1px 2px #ffffffa1,inset 0 -1px 4px #659ad029,0 7px 28px #0f3c8221,0 2px 5px #36487818;
+ }
+ .dark .tabs{background:linear-gradient(148deg,#bcdcff19,transparent 55%),var(--dock);box-shadow:inset 0 1px 2px #ffffff36,0 6px 24px #0006}
+ .tab{height:55px;min-width:0;font-size:clamp(9.5px,2.86vw,11.5px);letter-spacing:-.025em;gap:4px}
+ .tabs:before{content:"";position:absolute;z-index:-2;pointer-events:none;inset:0 10px -60px;background:linear-gradient(transparent 20%,var(--bg) 78%);filter:blur(15px);border-radius:30px}
+ .tab .ico{width:22px;height:22px}
+ .lens{border-radius:32px}
+ .toast,.scroll-top{bottom:calc(90px + env(safe-area-inset-bottom,0px))}
+ .view-head{margin:20px 0 16px}
+ #greeting{display:none}
+ .semester-picker{width:100%;gap:9px}
+ .select-shell{width:auto;flex:1}
+ .select-shell select{padding-left:43px}
+ .brand h1 span{display:inline}
+ #summary.active,#history.active{grid-template-columns:minmax(0,1fr)}
+ .primary-column,aside{gap:16px}
+ #dayList .class{display:block}
+ .subject{margin:6px 0 12px}
+ .controls{gap:6px}
+ .calendar button{min-height:44px}
+ .calendar-panel,.activity-panel{padding:18px}
+ .activity-panel{padding-bottom:4px}
+ .chart-wrap{min-height:205px}
+ .auth-gate{padding-top:calc(16px + env(safe-area-inset-top,0px))}
+ .field input,.field select,.auth-box input,#datePicker{font-size:16px;min-height:46px}
+ .settings-fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .settings-fields label:first-child{grid-column:1/-1}
+ .settings-row{background:var(--soft);border-radius:16px;border:0;padding:14px;margin-top:10px}
+ .settings-row .field input,.settings-row .field select,.settings-fields input{padding:9px 7px;font-size:14px}
+ .settings-row .field:has([data-field="name"]){grid-column:1/-1}
+ .settings-row .settings-remove{grid-column:2;padding:8px;min-height:38px}
+ .numbers{font-size:11px}
+ .numbers b{font-size:16px}
+ .auth-box{padding:8px}
+ .legend{font-size:11px}
+}
+@media(max-width:540px){
+ .container{width:calc(100% - 28px)}
+ .topbar,.brand,.actions{gap:8px}
+ .brand h1{font-size:17px}
+ .brand h1 span,#quickSemesterBtn span{display:none}
+ .brand-mark{width:42px;height:42px}
+ .cloud{font-size:11px;margin-top:2px}
+ #quickSemesterBtn{width:44px;height:44px;padding:0}
+ .view-head{margin:13px 0 12px}
+ .select-shell{font-size:14px}
+ .hero-main{padding:15px 7px 14px 9px}
+ .value{font-size:clamp(43px,13.5vw,61px);margin:5px 0 8px}
+ .gauge{width:34%;max-width:130px}
+ .total h2{font-size:14px}
+ .target-line{font-size:11px;gap:9px}
+ #overallNote{padding:4px 8px}
+ .metrics{padding:9px 0;border-radius:16px}
+ .metrics>div{padding-left:0;text-align:center}
+ .metrics span{font-size:11px;gap:4px;justify-content:center}
+ .metrics strong{font-size:23px;margin-top:3px}
+ .primary-column,aside,#summary.active,#history.active{gap:14px}
+ .glass{padding:17px 15px}
+ .course-panel,.activity-panel{padding:13px 15px 4px}
+ h2{font-size:18px}
+ .course summary{gap:7px 10px;padding:11px 0}
+ .subject-icon{width:38px;height:38px;border-radius:13px}
+ .subject-icon .ico{width:21px;height:21px}
+ .score{font-size:16px;min-width:0}
+ .course summary .i-down{width:14px}
+ .subtitle{font-size:11.5px;margin-top:3px}
+ .bar{height:4px;grid-column:2 / 4}
+ .score{grid-row:1}
+ .course-title strong{font-size:14px}
+ .sort select{font-size:11.5px}
+ .breakdown{padding:11px}
+ .calendar{row-gap:2px}
+ .calendar button{min-height:41px}
+ .legend{font-size:10px;gap:7px 10px}
+ .recent-row,.history-row{gap:8px}
+ .recent-row small,.history-row small{font-size:11px}
+ .history-row .date{width:55px;font-size:11px}
+ .history-row strong{font-size:13px}
+ .badge,.attendance-status{font-size:11px;padding:5px 8px}
+ .mark-head,.date-steps{width:100%;justify-content:space-between}
+ .day-actions{width:100%;gap:9px}
+ #datePicker{flex:1;text-align:center}
+ #markAllPresentBtn{width:100%}
+ #markAllPresentBtn:disabled{display:none}
+ #dayList h3{margin:18px 0 10px}
+ #dayList .class{padding:14px 0}
+ .attendance-status.is-none{order:-1}
+ .status-actions{flex:1}
+ .status-actions:empty{display:none}
+ .status-actions button{flex:1}
+ .status-actions button{padding:8px 4px;gap:4px}
+ .cancel-class-btn{padding:6px 4px;font-weight:500}
+ .schedule{grid-template-columns:1fr}
+ .day .class{display:grid;grid-template-columns:92px minmax(0,1fr);gap:12px;align-items:center}
+ .day .subject{margin:0}
+ .settings-heading button{padding:8px 10px;font-size:12px}
+ .settings-heading h3{font-size:15px}
+ .settings-row{padding:11px}
+ .settings-row .field input,.settings-fields input{font-size:13px}
+ .settings-group{margin:20px 0}
+ .auth-box{padding:8px}
+ .auth-art{min-height:105px;padding:15px}
+ .auth-brand strong{font-size:16px}
+ .auth-content{padding:22px 13px 10px}
+ .auth-actions button{font-size:12px}
+ .auth-actions{gap:4px}
+ .toast{font-size:13px}
+}
+@media(max-width:365px){
+ .container{width:calc(100% - 20px)}
+ .tabs{width:calc(100% - 14px);--pad:4px}
+ .tab{font-size:clamp(9.5px,2.88vw,10.5px)}
+ .hero-main{padding:13px 4px}
+ .course summary{padding:10px 0}
+ .status-actions button{font-size:12px}
+ .status-actions .ico{width:14px}
+ .metrics span{font-size:10px}
+ .course summary{column-gap:7px}
+ .course-panel{padding-inline:12px}
+ .course-title strong{font-size:13px}
+ .subtitle{font-size:10.5px}
+ .subject-icon{width:32px;height:34px}
+ .score{font-size:14px}
+ .legend{gap:6px;font-size:9px}
+ .numbers{font-size:10px}
+ .auth-art{padding:10px;gap:5px}
+ .auth-brand strong{font-size:15px}
+ .settings-row,#editHolidays .settings-row,#editSessions .settings-row,.settings-fields{grid-template-columns:minmax(0,1fr)}
+ .settings-row .settings-remove{grid-column:1}
+}
+@media(max-width:345px){
+ .cancel-class-btn{font-size:11px}
+ .status-actions button .ico{display:none}
+ .target-options{flex-wrap:wrap}
+ .sort select{max-width:126px}
+}
+@supports not ((backdrop-filter:blur(10px)) or (-webkit-backdrop-filter:blur(10px))){
+ .tabs{background:var(--solid)}
 }
 
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body class="auth-loading">
+<svg aria-hidden="true" class="definitions" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="surf" x1="0" y1="0" x2=".05" y2="1">
+      <stop stop-color="#cbfdff"/><stop offset=".14" stop-color="#72f8ff" stop-opacity=".78"/>
+      <stop offset=".5" stop-color="#43cfff" stop-opacity=".24"/><stop offset="1" stop-color="#2769ea" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="swell" x1=".9" y1=".98" x2=".25" y2=".02">
+      <stop stop-color="#1449df" stop-opacity=".3"/><stop offset=".6" stop-color="#657aff" stop-opacity=".15"/>
+      <stop offset="1" stop-color="#d5ceff" stop-opacity=".94"/>
+    </linearGradient>
+    <linearGradient id="glint" x2="1" y2=".2">
+      <stop stop-color="white" stop-opacity="0"/><stop offset=".39" stop-color="white" stop-opacity=".9"/>
+      <stop offset=".62" stop-color="#c9ffff" stop-opacity=".12"/><stop offset=".87" stop-color="#f1ffff"/>
+    </linearGradient>
+    <path id="ripple" d="M-50 218 C128 50 186 338 398 121 S642 112 782 32"/>
+    <g id="contours">
+      <use href="#ripple"/><use href="#ripple" y="5"/><use href="#ripple" y="10"/><use href="#ripple" y="15"/>
+    </g>
+    <g id="water">
+      <path d="M155 -10 Q345 2 380 150 T778 228 V-10Z" fill="url(#swell)" stroke="url(#glint)"/>
+      <path d="M-40 224 C98 124 233 315 379 155 S535 52 613 -22 L770 -20V340H-40Z" fill="url(#swell)" stroke="url(#glint)"/>
+      <g stroke="url(#glint)" stroke-width=".85" fill="none" opacity=".52" transform="rotate(6 410 150)">
+        <use href="#contours" y="-40"/><use href="#contours" y="-20"/><use href="#contours"/><use href="#contours" y="20"/>
+      </g>
+      <path d="M-50 218 C128 50 186 338 398 121 S642 112 782 32 V340H-50Z" fill="url(#surf)" stroke="url(#glint)" stroke-width="2"/>
+      <path d="M150 350 C275 46 544 310 755 18V364Z" fill="url(#surf)" stroke="url(#glint)" stroke-width="2"/>
+      <g fill="none" stroke="url(#glint)" opacity=".47" transform="translate(40 85) rotate(-7 400 120)">
+        <use href="#contours"/><use href="#contours" y="20"/><use href="#contours" y="40"/>
+      </g>
+    </g>
+  </defs>
+</svg>
+
 <div class="auth-gate" id="authGate">
-  <main class="auth-box glass-auth">
-    <div class="brand-mark" aria-hidden="true">✓</div>
-    <div class="auth-brand"><strong>Attendance Tracker</strong></div>
+  <main class="auth-box glass">
+    <div class="auth-art">
+      <svg class="waves" aria-hidden="true" viewBox="0 0 720 300" preserveAspectRatio="none"><use href="#water"/></svg>
+      <span class="brand-mark"><svg class="ico i-logo" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5 12 3l9 4.5L12 12 3 7.5ZM3 12l9 4.5 9-4.5M3 16.5 12 21l9-4.5"/></svg></span><div class="auth-brand"><strong>Attendance Tracker</strong></div>
+      <button class="theme round" aria-label="Switch theme" onclick="toggleDark()"><svg class="ico i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 13A9 9 0 1 1 11 3a7.6 7.6 0 0 0 10 10Z"/></svg><svg class="ico i-sun" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0ZM12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5m13 13L20 20m0-16-1.5 1.5m-13 13L4 20"/></svg></button>
+    </div>
+    <div class="auth-content">
     <h2 id="authHeading">Welcome back</h2>
     <p id="authIntro">Sign in to see your semesters and attendance.</p>
     <form id="authForm">
@@ -767,112 +607,156 @@ button:not(:disabled):active{transform:scale(.96)}
       <button id="authSwitch" type="button">Create an account</button>
       <button id="forgotPassword" type="button">Forgot password?</button>
     </div>
+    </div>
   </main>
 </div>
 
-<dialog class="profile-dialog card" id="profileDialog">
+<dialog class="profile-dialog glass" id="profileDialog">
   <form id="profileForm">
-    <div class="settings-heading"><h2>Student Profile</h2><button type="button" id="closeProfileBtn" aria-label="Close student profile">×</button></div>
+    <div class="settings-heading"><h2>Student Profile</h2><button type="button" class="round" id="closeProfileBtn" aria-label="Close student profile">×</button></div>
     <p class="sub" id="profileEmail"></p>
+    <div class="profile-identity"><span id="studentCollege" hidden></span><span id="studentRoll" hidden></span></div>
     <div class="profile-fields">
       <label class="field">Name <input id="profileName" maxlength="80" autocomplete="name"></label>
       <label class="field">College name <input id="profileCollege" maxlength="120" autocomplete="organization" required></label>
       <label class="field">Roll number <input id="profileRoll" maxlength="40" autocapitalize="characters" spellcheck="false" required></label>
     </div>
     <p id="profileStatus" class="auth-error" role="status"></p>
-    <button type="submit" class="primary" id="saveProfileBtn">Save profile</button>
+    <div class="settings-heading">
+      <button type="button" class="danger" id="signoutBtn" onclick="signOut()">Sign out</button>
+      <button type="submit" class="primary" id="saveProfileBtn">Save profile</button>
+    </div>
   </form>
 </dialog>
 
-<div class="modal" id="plannerModal" onclick="if(event.target===this)closeModal('plannerModal')"><div class="modal-box">
-  <div class="modal-head"><h3>Attendance Planner</h3><button class="close" onclick="closeModal('plannerModal')">×</button></div>
-  <p class="sub">A what-if calculator — these numbers are only a simulation and do not change your actual attendance.</p>
-  <div class="planner-grid" style="margin-top:14px">
-    <div class="field"><label>Subject</label><select id="planSubject" onchange="updatePlanner()"></select></div>
-    <div class="field"><label>Target %</label><input id="planTarget" type="number" min="1" max="100" onchange="updatePlanner()"></div>
-    <div class="field"><label>Attend next <span class="help-tip" title="Hypothetical: this does not mark attendance.">ⓘ</span></label><input id="planAttend" type="number" min="0" value="3" oninput="updatePlanner()"><small class="field-help">Classes you plan to attend</small></div>
-    <div class="field"><label>Miss next <span class="help-tip" title="Hypothetical: this does not mark attendance.">ⓘ</span></label><input id="planMiss" type="number" min="0" value="0" oninput="updatePlanner()"><small class="field-help">Classes you are considering skipping</small></div>
-  </div>
-  <div class="result" id="plannerResult"></div>
-</div></div>
-
 <div class="container app-hidden" id="appRoot">
-<header class="topbar">
-  <div class="brand"><h1>Attendance Tracker</h1><div class="sub" id="greeting"></div><div class="identity"><span class="chip" id="studentCollege" hidden></span><span class="chip" id="studentRoll" hidden></span></div></div>
-  <div class="actions">
-    <button id="profileBtn" type="button">Profile</button><span class="cloud offline" id="cloudStatus">● Connecting…</span><button id="signoutBtn" style="display:none" onclick="signOut()">Sign out</button><button class="theme-toggle" onclick="toggleDark()" title="Switch to dark mode" id="themeBtn"><span class="theme-icon" id="themeIcon">☾</span><span id="themeLabel">Dark</span></button>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark"><svg class="ico i-logo" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5 12 3l9 4.5L12 12 3 7.5ZM3 12l9 4.5 9-4.5M3 16.5 12 21l9-4.5"/></svg></span>
+      <div><h1>Attendance<span> Tracker</span></h1><span class="cloud offline" id="cloudStatus" role="status">Connecting…</span></div>
+    </div>
+    <nav class="tabs" aria-label="Main navigation">
+      <span class="lens" aria-hidden="true"></span>
+      <button class="tab active" aria-controls="summary" aria-current="page"><svg class="ico i-home" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10V5a1 1 0 0 1 1-1h5v6ZM14 4h5a1 1 0 0 1 1 1v5h-6ZM4 14h6v6H5a1 1 0 0 1-1-1ZM14 14h6v5a1 1 0 0 1-1 1h-5Z"/></svg><span>Overview</span></button>
+      <button class="tab" aria-controls="daily" aria-label="Mark attendance"><svg class="ico i-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12v6a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3h9M8 11l4 4 9-10"/></svg><span>Mark</span></button>
+      <button class="tab" aria-controls="history"><svg class="ico i-history" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5v5h5M3.6 10a8.6 8.6 0 1 1 1.6 7M12 7.5V12l3.5 2"/></svg><span>History</span></button>
+      <button class="tab" aria-controls="timetable"><svg class="ico i-schedule" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h12q3 0 3 3v10q0 3-3 3H6q-3 0-3-3V8q0-3 3-3ZM7.5 3v4m9-4v4M3 10h18M8 14h1m4 0h3m-8 3h4"/></svg><span>Timetable</span></button>
+      <button class="tab" aria-controls="semesterSettings" id="semesterSettingsTab"><svg class="ico i-stack" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l9-5 9 5-9 5ZM3 12l9 5 9-5M3 16l9 5 9-5"/></svg><span>Semesters</span></button>
+    </nav>
+    <div class="actions">
+      <button type="button" class="round theme" onclick="toggleDark()" id="themeBtn" aria-label="Switch theme"><svg class="ico i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 13A9 9 0 1 1 11 3a7.6 7.6 0 0 0 10 10Z"/></svg><svg class="ico i-sun" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0ZM12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5m13 13L20 20m0-16-1.5 1.5m-13 13L4 20"/></svg></button>
+      <button type="button" id="profileBtn" class="round" aria-label="Profile and sign out" title="Profile and sign out"><svg class="ico i-person" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM4 20c0-7 16-7 16 0"/></svg></button>
+    </div>
+  </header>
+  <div class="offline-banner" id="offlineBanner">Offline · Marks saved here will sync when you reconnect.</div>
+  <div class="view-head">
+    <h2 id="greeting"></h2>
+    <div class="semester-picker">
+      <label class="select-shell"><svg class="ico i-cap" viewBox="0 0 24 24" aria-hidden="true"><path d="m2 9 10-5 10 5-10 5ZM6 11v6q6 5 12 0v-6M22 9v7"/></svg><select id="semesterSelect" aria-label="Current semester"></select><svg class="ico i-down" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></label>
+      <button type="button" id="quickSemesterBtn" aria-label="New semester" title="New semester"><svg class="ico i-plus" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg><span>New semester</span></button>
+    </div>
   </div>
-</header>
-<div class="offline-banner" id="offlineBanner">Offline mode: attendance is saved on this device and will sync automatically when you reconnect.</div>
 
-<div class="semester-picker">
- <div class="semester-field"><label for="semesterSelect">Semester</label><select id="semesterSelect"></select></div>
- <button type="button" class="primary" id="quickSemesterBtn">New semester</button>
-</div>
+  <section id="summary" class="section active" aria-label="Overview">
+    <div class="primary-column">
+      <div class="hero">
+        <svg class="waves" aria-hidden="true" viewBox="0 0 720 300" preserveAspectRatio="none"><use href="#water"/></svg>
+        <div class="hero-main">
+          <div class="total">
+            <h2>Overall attendance</h2>
+            <div class="value" id="overall">0.0%</div>
+            <div class="target-line"><span id="overallNote"></span><span>75% target</span></div>
+          </div>
+          <svg class="gauge" viewBox="0 0 160 160" aria-hidden="true">
+            <defs>
+              <linearGradient id="ice" x1="0" y1="0" x2=".95" y2=".95">
+                <stop stop-color="#fff"/><stop offset=".5" stop-color="#c0fcff"/><stop offset="1" stop-color="#61eaff"/>
+              </linearGradient>
+              <linearGradient id="bubble" x1="0" y1="0" x2=".45" y2="1">
+                <stop stop-color="#fff" stop-opacity=".52"/><stop offset=".44" stop-color="#fff" stop-opacity=".09"/>
+                <stop offset=".76" stop-color="#558aff" stop-opacity=".12"/><stop offset="1" stop-color="#b3fbff" stop-opacity=".5"/>
+              </linearGradient>
+              <linearGradient id="edge" x1=".12" y1=".12" x2=".7" y2="1">
+                <stop stop-color="white"/><stop offset=".5" stop-color="white" stop-opacity=".08"/><stop offset="1" stop-color="#e7feff" stop-opacity=".9"/>
+              </linearGradient>
+            </defs>
+            <circle cx="80" cy="80" r="78" fill="url(#bubble)" stroke="url(#edge)"/>
+            <circle cx="80" cy="80" r="65" stroke="#163b86" stroke-opacity=".25" stroke-width="12" fill="none"/>
+            <circle id="progressArc" cx="80" cy="80" r="65" transform="rotate(-90 80 80)" stroke="url(#ice)" pathLength="100" stroke-width="11" stroke-linecap="round" stroke-dasharray="100" stroke-dashoffset="100" fill="none"/>
+            <circle cx="80" cy="80" r="51" stroke="url(#edge)" fill="url(#bubble)"/>
+            <path id="gaugeSymbol" d="M58 80l15 15 29-32" stroke="white" stroke-linecap="round" stroke-linejoin="round" stroke-width="9" fill="none"/>
+          </svg>
+        </div>
+        <div class="metrics">
+          <div><span><svg class="ico i-layers" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5ZM8 9h8M8 13h5"/></svg>Classes held</span><strong id="held">0</strong></div>
+          <div><span><svg class="ico i-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0Zm-14 0 3 3 5-6"/></svg>Present</span><strong id="present">0</strong></div>
+          <div><span><svg class="ico i-cross" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM9 9l6 6m0-6-6 6"/></svg>Absent</span><strong id="absent">0</strong></div>
+        </div>
+      </div>
+      <div class="glass course-panel">
+        <div class="panel-head">
+          <h2>Subjects <span id="courseCount"></span></h2>
+          <label class="sort"><svg class="ico i-sort" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 20V4L3 8m4-4 4 4m6-4v16l4-4m-4 4-4-4"/></svg><select id="sortSubjects" aria-label="Sort subjects"><option value="default">Default</option><option value="lowest">Lowest first</option><option value="name">Name</option></select><svg class="ico i-down" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></label>
+        </div>
+        <button class="attention" id="attention" hidden></button>
+        <div id="summaryBody"></div>
+      </div>
+    </div>
+    <aside>
+      <div class="glass calendar-panel">
+        <div class="calendar-head">
+          <h2 id="summaryCalendarTitle"></h2>
+          <button class="round" aria-label="Previous month" onclick="changeSummaryMonth(-1)"><svg class="ico i-left" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button>
+          <button class="round" aria-label="Next month" onclick="changeSummaryMonth(1)"><svg class="ico i-right" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+        </div>
+        <div class="calendar" id="summaryCalendar"></div>
+        <div class="legend"><span><i class="present"></i>Present</span><span><i class="absent"></i>Absent</span><span><i class="holiday"></i>Holiday / exam</span><span><i class="cancel"></i>Cancelled</span></div>
+      </div>
+      <div class="glass activity-panel">
+        <div class="panel-head"><h2>Recent activity</h2><button class="link" onclick="showTab('history')">View all <svg class="ico i-right" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button></div>
+        <div id="recent"></div>
+      </div>
+    </aside>
+  </section>
 
-<div class="grid">
-  <div class="card stat"><div class="label">Overall Attendance</div><div class="value" id="overall">0%</div><div class="mini" id="overallNote">Target 75%</div></div>
-  <div class="card stat"><div class="label">Classes Held</div><div class="value" id="held">0</div><div class="mini" id="streakNote">No attendance yet</div></div>
-  <div class="card stat"><div class="label">Present</div><div class="value" id="present">0</div><div class="mini" id="bestNote">—</div></div>
-  <div class="card stat"><div class="label">Absent</div><div class="value" id="absent">0</div><div class="mini" id="riskNote">No risk alerts</div></div>
-</div>
+  <section id="daily" class="glass section">
+    <div class="section-head">
+      <div class="mark-head"><h2>Mark attendance</h2>
+        <button type="button" class="link" onclick="undoLast()" id="undoLastBtn" title="Undo last mark (U)"><svg class="ico i-undo" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v6h6m-6 0c6-9 17-6 17 2 0 5-4 8-9 8H8"/></svg>Undo</button>
+      </div>
+      <div class="actions-inline day-actions">
+        <div class="date-steps">
+          <button type="button" class="round" onclick="stepDate(-1)" aria-label="Previous day"><svg class="ico i-left" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button>
+          <input type="date" id="datePicker" aria-label="Class date">
+          <button type="button" class="round" onclick="stepDate(1)" aria-label="Next day"><svg class="ico i-right" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+        </div>
+        <button type="button" class="primary" id="markAllPresentBtn" onclick="markAllPresent()"><svg class="ico i-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12v6a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3h9M8 11l4 4 9-10"/></svg>Mark all present</button>
+      </div>
+    </div>
+    <div id="dayList"></div>
+    <div class="reset-row"><button type="button" id="resetDataBtn" class="danger" onclick="resetAttendance()">Reset semester attendance</button></div>
+  </section>
+  <section id="history" class="section">
+    <div class="glass trend-panel">
+      <h2>Attendance trend</h2>
+      <div class="chart-wrap"><canvas role="img" id="trendCanvas" aria-label="Cumulative attendance chart"></canvas></div>
+      <div class="legend"><span><i></i>Cumulative attendance</span><span><i class="present"></i>75% target</span></div>
+    </div>
+    <div class="glass calendar-panel">
+      <div class="calendar-head">
+        <h2 id="calendarTitle"></h2>
+        <button class="round" aria-label="Previous month" onclick="changeMonth(-1)"><svg class="ico i-left" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button>
+        <button class="round" aria-label="Next month" onclick="changeMonth(1)"><svg class="ico i-right" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+      </div>
+      <div class="calendar" id="calendar"></div>
+      <div class="legend"><span><i class="present"></i>Present</span><span><i class="absent"></i>Absent</span><span><i class="holiday"></i>Holiday / exam</span><span><i class="cancel"></i>Cancelled</span></div>
+    </div>
+    <div class="glass history-panel"><h2>Class history</h2><div id="historyList"></div></div>
+  </section>
+  <section id="timetable" class="glass section"><h2>Weekly timetable</h2><div class="schedule" id="schedule"></div></section>
 
-<div class="tabs">
- <button class="tab active" onclick="showTab('summary',this)">Summary</button>
- <button class="tab" onclick="showTab('daily',this)">Mark Attendance</button>
- <button class="tab" onclick="showTab('history',this)">History</button>
- <button class="tab" onclick="showTab('timetable',this)">Timetable</button>
- <button class="tab" id="semesterSettingsTab" onclick="showTab('semesterSettings',this)">Semesters</button>
-</div>
-
-<section id="summary" class="card section active">
- <div class="section-head"><div><h2>Attendance Overview</h2><p>Combined lecture + practical attendance for each course.</p></div></div>
- <div class="alert-grid" id="alerts"></div>
- <div class="table-wrap" id="summaryTableWrap"><table><thead><tr><th>Subject</th><th>Held</th><th>Present</th><th>Absent</th><th>Attendance</th><th>Target</th><th>Status</th><th>Can Miss</th><th>Need Attend</th></tr></thead><tbody id="summaryBody"></tbody></table><div class="table-fade"></div></div>
- <div class="table-scroll-hint"><span class="arrow">⇄</span> Swipe left/right to see all columns</div>
-
- <div class="summary-calendar-card">
-   <div class="calendar-head">
-     <button class="icon-btn" onclick="changeSummaryMonth(-1)">←</button>
-     <strong id="summaryCalendarTitle"></strong>
-     <button class="icon-btn" onclick="changeSummaryMonth(1)">→</button>
-   </div>
-   <div class="calendar" id="summaryCalendar"></div>
-   <div class="calendar-legend">
-     <span><i class="legend-dot present-dot"></i>Present</span>
-     <span><i class="legend-dot absent-dot"></i>Absent</span>
-     <span>🎉 Holiday / exam</span>
-     <span>⊘ Cancelled class</span>
-     <span>Tap a date to mark/view attendance</span>
-   </div>
- </div>
- <p class="sub" style="margin-top:10px">Can Miss = approximate additional classes you can miss while staying at/above target. Need Attend = consecutive classes required to reach target.</p>
-</section>
-
-<section id="daily" class="card section">
- <div class="section-head"><div><h2>Mark Attendance</h2><p>Lecture and practical sessions count toward the same subject. <strong>Each class can be marked only once.</strong> Holidays are automatically locked; individual classes can be cancelled manually.</p></div><div class="actions-inline"><input type="date" id="datePicker"><button type="button" id="markAllPresentBtn" class="primary" onclick="markAllPresent()" title="Mark every unmarked class on the selected day as present">✓ Mark all present</button><button type="button" id="undoLastBtn" class="icon-btn undo-last-btn" onclick="undoLast()" title="Undo last attendance mark (shortcut: U)" disabled>↺</button><button type="button" id="resetDataBtn" class="reset-btn" onclick="resetAttendance()">Reset</button></div></div>
- <div id="dayList"></div>
-</section>
-
-<section id="planner" class="card section">
- <div class="section-head"><div><h2>Attendance Planner</h2><p>What happens if you attend or miss upcoming classes?</p></div></div>
- <div class="planner"><div>
-  <div class="planner-grid"><div class="field"><label>Subject</label><select id="planSubject2" onchange="updatePlanner2()"></select></div><div class="field"><label>Target %</label><input id="planTarget2" type="number" min="1" max="100" onchange="updatePlanner2()"></div><div class="field"><label>Future classes attended</label><input id="planAttend2" type="number" min="0" value="3" oninput="updatePlanner2()"></div><div class="field"><label>Future classes missed</label><input id="planMiss2" type="number" min="0" value="0" oninput="updatePlanner2()"></div></div>
-  <div class="result" id="plannerResult2"></div>
- </div><div class="card" style="box-shadow:none"><h3 style="margin-top:0">Quick decision</h3><div id="plannerMessage" class="sub">Choose a subject.</div><button class="primary" style="margin-top:12px" onclick="openPlanner()">Open detailed planner</button></div></div>
-</section>
-
-<section id="history" class="card section">
- <div class="section-head"><div><h2>Attendance History</h2><p>Calendar + trend + complete class history.</p></div></div>
- <div class="card" style="box-shadow:none;margin-bottom:14px"><h3 style="margin-top:0">Attendance Trend</h3><div class="chart-wrap"><canvas id="trendCanvas"></canvas></div><div class="legend"><span><i class="dot" style="background:#5b5cf0"></i>Cumulative attendance</span><span><i class="dot" style="background:#16a34a"></i>75% target</span></div></div>
- <div class="card" style="box-shadow:none;margin-bottom:14px"><div class="calendar-head"><button onclick="changeMonth(-1)">←</button><strong id="calendarTitle"></strong><button onclick="changeMonth(1)">→</button></div><div class="calendar" id="calendar"></div></div>
- <div class="history" id="historyList"></div>
-</section>
-
-<section id="timetable" class="card section"><div class="section-head"><div><h2>Weekly Timetable</h2><p>Practical sessions are shown under their parent subject.</p></div></div><div class="schedule" id="schedule"></div></section>
-
-<section id="semesterSettings" class="card section">
- <div class="section-head"><div><h2>Semester Settings</h2><p>Set up the subjects, weekly classes and holidays for each semester.</p></div></div>
+<section id="semesterSettings" class="glass section">
+ <div class="section-head"><div><h2>Semesters</h2><p>Set up the subjects, weekly classes and holidays for each semester.</p></div></div>
  <div id="settingsAvailability" class="sub" role="status"></div>
  <div class="settings-overview">
    <div><strong id="settingsSemesterName"></strong><div class="sub" id="settingsSemesterDates"></div></div>
@@ -905,7 +789,7 @@ button:not(:disabled):active{transform:scale(.96)}
  </form>
 </section>
 
-<footer>☁️ Attendance and semester settings sync to your account • Cancellations and summary target overrides are saved on this device.</footer>
+<footer>Attendance and semesters sync to your account. Cancellations and custom target overrides stay on this device.</footer>
 </div>
 <button class="scroll-top icon-btn" id="scrollTop" type="button" aria-label="Back to top">↑</button>
 <script>
@@ -991,7 +875,7 @@ let cloudReady = false, settingsReady = false, refreshTask = null, flushTask = n
 let undoStack = [], calendarDate = new Date();
 let activeSemester = '', currentSettings = null;
 let subjects = [], timetable = {}, holidays = {};
-let data = {records:{}, targets:{}, cancelled:{}, theme:readStored('attendanceTheme', readStored('attendanceTracker', {})?.theme || 'light')};
+let data = {records:{}, targets:{}, cancelled:{}, theme:readStored('attendanceTheme', readStored('attendanceTracker', {})?.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'))};
 
 function readStored(key, fallback) {
  try { return JSON.parse(localStorage.getItem(key)) ?? fallback; }
@@ -1163,8 +1047,7 @@ function selectSemester(id) {
  if (account) account.selected = id;
  undoStack = [];
  document.querySelectorAll('.toast').forEach(toast => toast.remove());
- closeModal('plannerModal');
- for (const select of document.querySelectorAll('#planSubject, #planSubject2')) select.dataset.targetSubject = '';
+ summaryBody.replaceChildren();
  applySemesterView();
  const date = semesterStartView();
  document.getElementById('datePicker').value = date;
@@ -1178,64 +1061,12 @@ function updateSemesterView() {
  applySemesterView();
  showSemesterOptions();
  renderSchedule();
- populatePlanner('planSubject');
- populatePlanner('planSubject2');
  refreshSettingsButtons();
  renderAll();
 }
 
-function setCloudStatus(type,text){const e=document.getElementById('cloudStatus');e.className='cloud '+type;e.textContent='● '+text}
-function showToast(message,icon='✓',actionLabel=null,actionFn=null){document.querySelectorAll('.toast').forEach(x=>x.remove());const t=document.createElement('div');t.className='toast';t.innerHTML=`<b>${icon}</b><span>${escapeHTML(message)}</span>`;if(actionLabel&&actionFn){const ab=document.createElement('button');ab.type='button';ab.className='toast-action';ab.textContent=actionLabel;ab.onclick=()=>{actionFn();t.classList.add('hide');setTimeout(()=>t.remove(),260)};t.appendChild(ab)}document.body.appendChild(t);clearTimeout(toastTimer);toastTimer=setTimeout(()=>{t.classList.add('hide');setTimeout(()=>t.remove(),260)},actionLabel?4500:1900)}
-function openPlanner() {
- document.getElementById('plannerModal').classList.add('show');
- populatePlanner('planSubject');
- updatePlanner();
-}
-
-function closeModal(id) { document.getElementById(id).classList.remove('show'); }
-
-function populatePlanner(id) {
- const select = document.getElementById(id), previous = select.value;
- select.replaceChildren(...subjects.map(subject => new Option(subject.name, subject.id)));
- if (subjectById(previous)) select.value = previous;
- if (select.value !== previous) select.dataset.targetSubject = '';
-}
-
-function calcPlan(id, target, attend, miss) {
- const c = recordCount(id), t = Math.max(1, Math.min(100, Number(target) || 75));
- const a = Math.max(0, Math.trunc(Number(attend) || 0)), m = Math.max(0, Math.trunc(Number(miss) || 0));
- const futureHeld = c.held + a + m;
- return {c, a, m, pct:futureHeld ? (c.present + a) / futureHeld * 100 : 0, need:needAttend(c.held, c.present, t)};
-}
-
-function renderPlanner(subjectId, resultId, messageId) {
- const select = document.getElementById(subjectId), subject = subjectById(select.value);
- const getField = name => document.getElementById(subjectId.replace('Subject', name));
- const targetInput = getField('Target'), attendInput = getField('Attend'), missInput = getField('Miss');
- const result = document.getElementById(resultId), message = messageId && document.getElementById(messageId);
- for (const input of [select, targetInput, attendInput, missInput]) input.disabled = !subject;
- if (!subject) {
-   result.textContent = '';
-   if (message) message.textContent = 'Add a subject in Semester Settings to use the planner.';
-   return;
- }
- if (select.dataset.targetSubject !== subject.id) {
-   targetInput.value = targetFor(subject.id);
-   select.dataset.targetSubject = subject.id;
- }
- const target = Math.max(1, Math.min(100, Number(targetInput.value) || targetFor(subject.id)));
- const plan = calcPlan(subject.id, target, attendInput.value, missInput.value);
- result.innerHTML = `<div class="result-card"><small>Current</small><strong>${plan.c.pct.toFixed(1)}%</strong></div>
-   <div class="result-card"><small>Projected</small><strong>${plan.pct.toFixed(1)}%</strong></div>
-   <div class="result-card"><small>Need to reach ${target}%</small><strong>${plan.need ?? 'Unreachable'}</strong></div>`;
- if (message) {
-   const projection = `With ${plan.a} attended and ${plan.m} missed, ${subject.name} would be at ${plan.pct.toFixed(1)}%.`;
-   message.textContent = projection + (plan.pct >= target ? ' That meets your target.' : ' That is below your target.');
- }
-}
-
-function updatePlanner() { renderPlanner('planSubject', 'plannerResult'); }
-function updatePlanner2() { renderPlanner('planSubject2', 'plannerResult2', 'plannerMessage'); }
+function setCloudStatus(type,text){const e=document.getElementById('cloudStatus');e.className='cloud '+type;e.textContent=text}
+function showToast(message,icon='✓',actionLabel=null,actionFn=null){document.querySelectorAll('.toast').forEach(x=>x.remove());const t=document.createElement('div');t.className='toast';t.setAttribute('role','status');t.innerHTML=`<b>${icon}</b><span>${escapeHTML(message)}</span>`;if(actionLabel&&actionFn){const ab=document.createElement('button');ab.type='button';ab.className='toast-action';ab.textContent=actionLabel;ab.onclick=()=>{actionFn();t.classList.add('hide');setTimeout(()=>t.remove(),260)};t.appendChild(ab)}document.body.appendChild(t);clearTimeout(toastTimer);toastTimer=setTimeout(()=>{t.classList.add('hide');setTimeout(()=>t.remove(),260)},actionLabel?4500:1900)}
 
 function recordCount(id) {
  const records = Object.values(data.records).filter(record => record.subject === id);
@@ -1255,43 +1086,268 @@ function needAttend(held, present, target) {
 
 function badge(p,t){if(p>=t+5)return['good','Safe'];if(p>=t)return['warn','Watch'];return['bad','At risk']}
 
-let summaryCalendarDate=new Date();
-function changeSummaryMonth(n){summaryCalendarDate=new Date(summaryCalendarDate.getFullYear(),summaryCalendarDate.getMonth()+n,1);renderSummaryCalendar()}
-function renderSummaryCalendar(){
- const box=document.getElementById('summaryCalendar'),title=document.getElementById('summaryCalendarTitle');
- if(!box||!title)return;
- const y=summaryCalendarDate.getFullYear(),m=summaryCalendarDate.getMonth();
- title.textContent=new Date(y,m,1).toLocaleDateString('en-IN',{month:'long',year:'numeric'});
- box.innerHTML=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(x=>`<div class="cal-label">${x}</div>`).join('');
- const first=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate(),prev=new Date(y,m,0).getDate();
- for(let i=0;i<first;i++)box.innerHTML+=`<div class="cal-day muted"><div class="num">${prev-first+i+1}</div></div>`;
- for(let d=1;d<=days;d++){
-  const ds=`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`,arr=Object.values(data.records).filter(r=>r.date===ds);
-  const pp=arr.filter(r=>r.status==='P').length,aa=arr.filter(r=>r.status==='A').length,today=ds===todayISO(),hol=holidayFor(ds);
-  const cancelledCount=Object.keys(data.cancelled||{}).filter(k=>k.startsWith(ds+'_')).length;
-  const cls=`cal-day ${today?'today ':''}${hol?'calendar-holiday ':''}${!hol&&cancelledCount?'calendar-cancelled':''}`;
-  const mark=hol?`<span>${hol.type==='Holiday'?'🎉':'📝'}</span>`:`<span class="p">${pp?'● '+pp:''}</span> <span class="a">${aa?'● '+aa:''}</span>${cancelledCount?` <span>⊘ ${cancelledCount}</span>`:''}`;
-  box.innerHTML+=`<div class="${cls}" onclick="jumpToDate('${ds}')"><div class="num">${d}</div><div class="marks">${mark}</div></div>`;
+let summaryCalendarDate = new Date();
+function changeSummaryMonth(n) {
+ summaryCalendarDate = new Date(summaryCalendarDate.getFullYear(),summaryCalendarDate.getMonth()+n,1);
+ renderSummaryCalendar();
+}
+function renderSummaryCalendar() { paintMonth('summaryCalendar',summaryCalendarDate); }
+function changeMonth(n) {
+ calendarDate = new Date(calendarDate.getFullYear(),calendarDate.getMonth()+n,1);
+ renderCalendar();
+}
+function renderCalendar() { paintMonth('calendar',calendarDate); }
+
+function paintMonth(id, date) {
+ const year = date.getFullYear(), month = date.getMonth(), today = todayISO();
+ const grid = document.getElementById(id);
+ document.getElementById(id+'Title').textContent = date.toLocaleDateString('en-IN',{month:'long',year:'numeric'});
+ const days = new Map();
+ for (const r of Object.values(data.records)) {
+   if (!days.has(r.date)) days.set(r.date,{P:0,A:0});
+   days.get(r.date)[r.status]++;
  }
- while(box.children.length%7)box.innerHTML+='<div class="cal-day muted"></div>';
+ const cancellations = new Set(Object.keys(data.cancelled).map(key=>key.slice(0,10)));
+ grid.innerHTML = ['Su','Mo','Tu','We','Th','Fr','Sa'].map(d=>`<span>${d}</span>`).join('');
+ const offset = new Date(year,month,1).getDay();
+ const count = new Date(year,month+1,0).getDate();
+ for (let d=1;d<=count;d++) {
+   const iso = [year,String(month+1).padStart(2,'0'),String(d).padStart(2,'0')].join('-');
+   const marks = days.get(iso), holiday = holidayFor(iso);
+   const facts = [iso], dots = [];
+   if (marks?.P) { facts.push(marks.P+' present'); dots.push('present'); }
+   if (marks?.A) { facts.push(marks.A+' absent'); dots.push('absent'); }
+   if (holiday) { facts.push(holiday.name); dots.push('holiday'); }
+   if (cancellations.has(iso)) { facts.push('Cancelled class'); dots.push('cancel'); }
+   const cell = document.createElement('button');
+   if (d===1) cell.style.gridColumnStart = offset+1;
+   if (iso===today) cell.setAttribute('aria-current','date');
+   if (iso===document.getElementById('datePicker').value) cell.className='picked';
+   cell.title = facts.join(' · ');
+   cell.setAttribute('aria-label',cell.title);
+   cell.innerHTML = d+'<span>'+dots.map(kind=>`<i class="${kind}"></i>`).join('')+'</span>';
+   cell.onclick = () => jumpToDate(iso);
+   grid.appendChild(cell);
+ }
 }
 
-function renderSummary(){let h=0,p=0;const body=document.getElementById('summaryBody');body.innerHTML='';subjects.forEach(s=>{const c=recordCount(s.id),t=targetFor(s.id);h+=c.held;p+=c.present;const [cls,label]=badge(c.pct,t),miss=canMiss(c.held,c.present,t),need=needAttend(c.held,c.present,t);const tr=document.createElement('tr');tr.innerHTML=`<td><div class="subject-name">${escapeHTML(s.name)}</div><div class="sub" style="font-size:10px">${escapeHTML(s.code)}</div></td><td>${c.held}</td><td>${c.present}</td><td>${c.absent}</td><td><span class="ring" style="--deg:${Math.min(c.pct,100)*3.6}deg"><b>${Math.round(c.pct)}%</b></span><b>${c.pct.toFixed(1)}%</b><div class="progress"><span style="width:${Math.min(c.pct,100)}%"></span></div></td><td><select aria-label="Attendance target for ${escapeHTML(s.name)}" data-target-subject="${escapeHTML(s.id)}"><option value="" ${Object.hasOwn(data.targets,s.id)?'':'selected'}>Default (${s.target})</option>${[...new Set([...TARGET_PRESETS,t])].sort((a,b)=>a-b).map(x=>`<option value="${x}" ${Object.hasOwn(data.targets,s.id)&&x===t?'selected':''}>${x}</option>`).join('')}</select>%</td><td><span class="badge ${cls}">${label}</span></td><td>${miss}</td><td>${need}</td>`;body.appendChild(tr)});updateTableScrollState();animateNumber(document.getElementById('held'),h,0);
-document.getElementById('streakNote').textContent=h?`${h} class${h===1?'':'es'} tracked`:'Start marking attendance';
-animateNumber(document.getElementById('present'),p,0);animateNumber(document.getElementById('absent'),h-p,0);const pct=h?p/h*100:0;animateNumber(document.getElementById('overall'),pct,1,'%');document.getElementById('overallNote').textContent=`Overall target 75% • ${pct>=75?'On target':'Below target'}`;const ranked=subjects.map(s=>({s,c:recordCount(s.id)})).filter(x=>x.c.held).sort((a,b)=>b.c.pct-a.c.pct);document.getElementById('bestNote').textContent=ranked.length?`Best: ${ranked[0].s.name.split(' ')[0]} ${ranked[0].c.pct.toFixed(0)}%`:'—';const risky=subjects.filter(s=>{const c=recordCount(s.id);return c.held&&c.pct<(targetFor(s.id))});document.getElementById('riskNote').textContent=risky.length?`${risky.length} subject${risky.length>1?'s':''} below target`:'No risk alerts';renderSummaryCalendar();renderAlerts()}
-function renderAlerts(){const box=document.getElementById('alerts');const arr=subjects.map(s=>{const c=recordCount(s.id),t=targetFor(s.id);return{s,c,t}}).filter(x=>x.c.held);if(!subjects.length){box.innerHTML=`<div class="alert good"><strong>${activeSemester ? 'No subjects yet' : 'Add your first semester'}</strong><span>${activeSemester ? 'Add subjects in Semester Settings.' : 'Use New semester to enter your subjects and weekly timetable.'}</span></div>`;return}if(!arr.length){box.innerHTML='<div class="alert good"><strong>Ready</strong><span>Mark your first class to start tracking.</span></div>';return}const alerts=[];arr.filter(x=>x.c.pct<x.t).sort((a,b)=>a.c.pct-b.c.pct).slice(0,2).forEach(x=>alerts.push(`<div class="alert bad"><strong>${escapeHTML(x.s.name)}: ${x.c.pct.toFixed(1)}%</strong><span>Need ${needAttend(x.c.held,x.c.present,x.t)} consecutive attended classes to reach ${x.t}%.</span></div>`));arr.filter(x=>x.c.pct>=x.t&&x.c.pct<x.t+5).slice(0,2).forEach(x=>alerts.push(`<div class="alert warn"><strong>${escapeHTML(x.s.name)}: watch zone</strong><span>You can miss ${canMiss(x.c.held,x.c.present,x.t)} more and stay at ${x.t}% or above.</span></div>`));if(!alerts.length)alerts.push('<div class="alert good"><strong>Everything looks good</strong><span>No subject is currently below its target.</span></div>');box.innerHTML=alerts.join('')}
-document.getElementById('summaryBody').addEventListener('change', event => {
+function jumpToDate(iso) {
+ const picker = document.getElementById('datePicker');
+ picker.value = iso;
+ picker.dispatchEvent(new Event('change'));
+ showTab('daily');
+}
+
+function stepDate(delta) {
+ const el = document.getElementById('datePicker');
+ if (!el.value) el.value = todayISO();
+ el.stepUp(delta);
+ el.dispatchEvent(new Event('change'));
+}
+
+const tabs = [...document.querySelectorAll('.tab')];
+tabs.forEach(tab=>tab.addEventListener('click',()=>showTab(tab.getAttribute('aria-controls'))));
+function showTab(id) {
+ const index = tabs.findIndex(tab=>tab.getAttribute('aria-controls')===id);
+ if (index<0) return;
+ const last = tabs.findIndex(t=>t.classList.contains('active'));
+ const panel = document.getElementById(id);
+ panel.style.setProperty('--slide',index<last?'-12px':'12px');
+ document.querySelectorAll('.section').forEach(section=>section.classList.toggle('active',section===panel));
+ tabs.forEach((tab,i)=>{
+   tab.classList.toggle('active',i===index);
+   if (i===index) tab.setAttribute('aria-current','page');
+   else tab.removeAttribute('aria-current');
+ });
+ document.querySelector('.tabs').style.setProperty('--index',index);
+ if (id === 'history') { drawTrend(); renderCalendar(); renderHistory(); }
+ if (id === 'semesterSettings') refreshSettingsButtons();
+ window.scrollTo(0,0);
+}
+
+function updateThemeButton() {
+ const dark = data.theme==='dark';
+ for (const btn of document.querySelectorAll('.theme')) {
+   btn.title = dark ? 'Switch to light mode' : 'Switch to dark mode';
+   btn.setAttribute('aria-label',btn.title);
+ }
+ document.querySelector('meta[name="theme-color"]').content = dark ? '#080d18' : '#edf4ff';
+}
+function toggleDark() {
+ data.theme = data.theme==='dark' ? 'light' : 'dark';
+ document.body.classList.toggle('dark',data.theme==='dark');
+ localStorage.setItem('attendanceTheme',JSON.stringify(data.theme));
+ updateThemeButton();
+ if (document.getElementById('history').classList.contains('active')) drawTrend();
+}
+
+const subjectIcons = ['<svg class="ico i-chip" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v14H5ZM9 9h6v6H9ZM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3"/></svg>', '<svg class="ico i-math" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 5H5l7 7-7 7h14M19 5v3m0 8v3"/></svg>', '<svg class="ico i-screen" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14q2 0 2 2v9q0 2-2 2H5q-2 0-2-2V6q0-2 2-2ZM9 21h6m-3-4v4"/></svg>', '<svg class="ico i-code" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7-5 5 5 5M17 7l5 5-5 5M14 4l-4 16"/></svg>', '<svg class="ico i-book" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q8 3 2 5v14q5-2 10 1 5-3 10-1V5q-6-2-10 1v14"/></svg>'];
+const summaryBody = document.getElementById('summaryBody');
+const subjectSort = document.getElementById('sortSubjects');
+subjectSort.addEventListener('change', renderSummary);
+summaryBody.addEventListener('toggle',event=>{
+ const row=event.target;
+ if (!row.open || document.activeElement?.closest('details')!==row) return;
+ row.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+},true);
+
+function courseColor(id) {
+ return 'color-' + Math.max(0,subjects.findIndex(subject=>subject.id===id))%6;
+}
+
+function renderAttention(rows) {
+ const alert = document.getElementById('attention');
+ const below = rows.filter(r=>r.c.held && r.c.pct<r.target);
+ const close = rows.filter(r=>r.c.held && r.c.pct>=r.target && r.c.pct<r.target+5);
+ const group = below.length ? below : close;
+ alert.hidden = !group.length;
+ alert.onclick = null;
+ if (!group.length) {alert.textContent=''; return}
+ alert.classList.toggle('watch', !below.length);
+ alert.textContent = group.length + (group.length===1?' subject':' subjects') +
+   (below.length?' below target':' close to the limit') + ' · See details';
+ alert.onclick = ()=>{
+   const row=[...summaryBody.children].find(el=>el.dataset.subject===group[0].subject.id);
+   row.open=true;
+   row.querySelector('summary').focus({preventScroll:true});
+   row.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+ };
+}
+
+function subjectRow({subject:s, c, target, index}, expanded) {
+ const missing = needAttend(c.held, c.present, target);
+ const buffer = canMiss(c.held, c.present, target);
+ const [tone, status] = c.held ? badge(c.pct, target) : ['neutral', 'No marks'];
+ const local = Object.hasOwn(data.targets, s.id);
+ const options = [...new Set([...TARGET_PRESETS,target])].sort((a,b)=>a-b);
+ const icon = subjectIcons[({de:0,dm:1,coa:2,java:3})[s.id]] || subjectIcons[4];
+ const row = document.createElement('details');
+ row.className = 'course color-' + index % 6;
+ row.dataset.subject = s.id;
+ row.open = expanded;
+ row.innerHTML = `
+  <summary>
+   <span class="subject-icon">${icon}</span>
+   <span class="course-title">
+     <strong>${escapeHTML(s.name)}</strong>
+     <span class="subtitle">${s.code ? escapeHTML(s.code) + ' · ' : ''}${c.present} of ${c.held} attended</span>
+   </span>
+   <span class="score ${tone}">${c.held ? c.pct.toFixed(1)+'%' : '—'}${tone==='bad'?'<small>Below target</small>':tone==='warn'?'<small>Watch</small>':''}</span>
+   <svg class="ico i-down" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+   <span class="bar" aria-hidden="true"><i style="width:${c.pct}%"></i><b style="left:${Number(target)}%"></b></span>
+  </summary>
+  <div class="breakdown">
+   <div class="target-options"><span class="badge ${tone}">${status}</span>
+    <label>Target <select aria-label="Attendance target for ${escapeHTML(s.name)}" data-target-subject="${escapeHTML(s.id)}">
+      <option value="" ${local?'':'selected'}>Default (${Number(s.target)}%)</option>
+      ${options.map(x=>`<option value="${Number(x)}" ${local && x===target?'selected':''}>${Number(x)}%</option>`).join('')}
+    </select></label>
+   </div>
+   <div class="numbers">
+    <span>Held<b>${c.held}</b></span><span>Present<b>${c.present}</b></span><span>Absent<b>${c.absent}</b></span>
+    <span>Can miss<b>${buffer}</b></span><span>Need to attend<b>${missing ?? '—'}</b></span>
+   </div>
+   <p>${!c.held ? 'Mark a class to see your allowance.' : missing===null ? 'A 100% target is out of reach after an absence.' : missing ? `Attend the next ${missing} ${missing===1?'class':'classes'} to reach ${target}%.` : buffer ? `You can miss ${buffer} more ${buffer===1?'class':'classes'} and stay at or above ${target}%.` : 'Attend your next class to stay on target.'}</p>
+  </div>`;
+ return row;
+}
+
+function renderSummary() {
+ const keepOpen = new Set([...summaryBody.querySelectorAll('details[open]')].map(row=>row.dataset.subject));
+ const focusedControl = document.activeElement;
+ const focused = summaryBody.contains(document.activeElement) ? document.activeElement.closest('details') : null;
+ const rows = subjects.map((subject,index)=>({subject,index,c:recordCount(subject.id),target:targetFor(subject.id)}));
+ const held = rows.reduce((n,row)=>n+row.c.held,0);
+ const present = rows.reduce((n,row)=>n+row.c.present,0);
+ const percent = held ? 100*present/held : 0;
+ if (subjectSort.value==='lowest') rows.sort((a,b)=>(a.c.held?a.c.pct:101)-(b.c.held?b.c.pct:101));
+ if (subjectSort.value==='name') rows.sort((a,b)=>a.subject.name.localeCompare(b.subject.name));
+ summaryBody.replaceChildren(...rows.map(row=>subjectRow(row,keepOpen.has(row.subject.id))));
+ if (focused) {
+   const row = [...summaryBody.children].find(child=>child.dataset.subject===focused.dataset.subject);
+   row?.querySelector(focused.querySelector('select')===focusedControl ? 'select' : 'summary')?.focus({preventScroll:true});
+ }
+ document.getElementById('courseCount').textContent = subjects.length;
+ renderAttention(rows);
+ subjectSort.parentElement.hidden = rows.length < 2;
+ if (!rows.length) {
+   const empty = document.createElement('div');
+   empty.className = 'empty';
+   empty.textContent = !settingsReady ? 'Waiting for semester settings.' : activeSemester ? 'Add subjects to this semester to see your progress.' : 'Create your first semester to start tracking attendance.';
+   if (settingsReady && navigator.onLine) {
+     const add = document.createElement('button');
+     add.className = 'primary';
+     add.textContent = activeSemester ? 'Semester settings' : 'New semester';
+     add.onclick = () => activeSemester ? showTab('semesterSettings') : document.getElementById('quickSemesterBtn').click();
+     empty.appendChild(add);
+   }
+   summaryBody.appendChild(empty);
+ }
+ for (const [id, value] of Object.entries({held, present, absent:held-present})) {
+   animateNumber(document.getElementById(id),value,0);
+ }
+ animateNumber(document.getElementById('overall'),percent,1,'%');
+ const note = document.getElementById('overallNote');
+ note.textContent = !held ? 'No marks' : percent>=75 ? 'On target' : 'Below target';
+ note.classList.toggle('below',Boolean(held && percent<75));
+ const arc = document.getElementById('progressArc');
+ arc.style.strokeDashoffset = 100-percent;
+ arc.style.opacity = held && present ? 1 : 0;
+ document.getElementById('gaugeSymbol').setAttribute('d',!held?'M63 80h34':percent>=75?'M58 80l15 15 29-32':'M58 100l43-43M67 57h34v34');
+ renderSummaryCalendar();
+ renderRecent();
+}
+
+function renderRecent() {
+ const recent = document.getElementById('recent');
+ recent.replaceChildren();
+ const rows = sortedHistory().slice(0,3);
+ for (const record of rows) {
+   const item = document.createElement('button');
+   item.className = 'recent-row';
+   const present = record.status==='P';
+   const date = new Date(record.date+'T00:00:00').toLocaleDateString('en-IN',{day:'numeric', month:'short'});
+   item.innerHTML = `<span class="recent-icon ${present?'good':'bad'}">${present?'<svg class="ico i-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0Zm-14 0 3 3 5-6"/></svg>':'<svg class="ico i-cross" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM9 9l6 6m0-6-6 6"/></svg>'}</span>
+    <span><strong>${escapeHTML(subjectById(record.subject)?.name || record.subject)}</strong>
+    <small>${date} · ${escapeHTML(sessionLabel(record))}${record.localOnly?' · Device only':''}</small></span>
+    <span class="${present?'good':'bad'}">${present?'Present':'Absent'}</span>`;
+   item.onclick = () => jumpToDate(record.date);
+   recent.appendChild(item);
+ }
+ if (!rows.length) recent.innerHTML = '<div class="empty">Your latest marks will appear here.</div>';
+}
+
+function sortedHistory() {
+ const starts = new Map([...(currentSettings?.retiredSessions || []),...(currentSettings?.sessions || [])].map(slot=>[slot.id,slot.start]));
+ const time = r=>starts.get(r.session) || r.time || '';
+ return Object.values(data.records).sort((a,b)=>b.date.localeCompare(a.date)||time(b).localeCompare(time(a)));
+}
+
+function renderHistory() {
+ const rows = sortedHistory();
+ document.getElementById('historyList').innerHTML = rows.length ? rows.map(r=>`
+  <button class="history-row" data-date="${escapeHTML(r.date)}">
+    <span class="date">${new Date(r.date+'T00:00:00').toLocaleDateString('en-IN',{day:'2-digit', month:'short', year:'numeric'})}</span>
+    <span><strong>${escapeHTML(subjectById(r.subject)?.name || r.subject)}</strong>
+    <small>${escapeHTML(sessionLabel(r))}${r.localOnly?' · Device only':''}</small></span>
+    <span class="badge ${r.status==='P'?'good':'bad'}">${r.status==='P'?'Present':'Absent'}</span>
+  </button>`).join('') : '<div class="empty">No marks in this semester yet.</div>';
+}
+document.getElementById('historyList').addEventListener('click',event=>{
+ const row = event.target.closest('[data-date]');
+ if (row) jumpToDate(row.dataset.date);
+});
+
+summaryBody.addEventListener('change', event => {
  const id = event.target.dataset.targetSubject;
  if (!subjectById(id)) return;
  if (event.target.value) {
    Object.defineProperty(data.targets, id, {value:Number(event.target.value),writable:true,enumerable:true,configurable:true});
  } else delete data.targets[id];
- for (const select of document.querySelectorAll('#planSubject, #planSubject2')) {
-   if (select.value === id) select.dataset.targetSubject = '';
- }
  save();
  showToast('Target updated on this device');
 });
+
 function animateNumber(el,end,decimals,suffix){
  if(!el)return;
  suffix=suffix||'';
@@ -1301,13 +1357,14 @@ function animateNumber(el,end,decimals,suffix){
   el.textContent = end.toFixed(decimals) + suffix;
   return;
  }
- const start=parseFloat(el.dataset.rawValue)||0;
+ if (Number(el.dataset.rawValue)===end && !el._raf) return;
+ const start=parseFloat(el.textContent)||0;
  const t0=performance.now(),dur=550;
  if(el._raf)cancelAnimationFrame(el._raf);
  function step(t){
   const p=Math.min(1,(t-t0)/dur),eased=1-Math.pow(1-p,3),val=start+(end-start)*eased;
   el.textContent=val.toFixed(decimals)+suffix;
-  if(p<1){el._raf=requestAnimationFrame(step)}else{el.textContent=end.toFixed(decimals)+suffix;el.dataset.rawValue=end}
+  if(p<1){el._raf=requestAnimationFrame(step)}else{el.textContent=end.toFixed(decimals)+suffix;el.dataset.rawValue=end;el._raf=null}
  }
  el._raf=requestAnimationFrame(step);
 }
@@ -1352,23 +1409,23 @@ function loadDay() {
    const key = classKey(date, slot), record = data.records[key], cancelled = data.cancelled[key];
    visibleKeys.add(key);
    const row = document.createElement('div');
-   row.className = 'class' + (cancelled ? ' cancelled-card' : '');
+   row.className = 'class ' + courseColor(slot[3]) + (cancelled ? ' cancelled-card' : '');
    row.dataset.attendanceKey = key;
    const locked = readOnly || record || cancelled;
    if (!locked) markAll.disabled = false;
    const pct = recordCount(slot[3]).pct;
    row.innerHTML = `
     <div class="time">${escapeHTML(slot[0])} • ${escapeHTML(slot[2])}</div>
-    <div class="subject"><div>${escapeHTML(slot[1])}</div><div class="mini-progress"><span style="width:${Math.min(pct,100)}%"></span></div></div>
+    <div class="subject"><div>${escapeHTML(slot[1])}</div><div class="mini-progress" title="${pct.toFixed(1)}% attendance"><span style="width:${Math.min(pct,100)}%"></span></div></div>
     <div class="controls">
-      <div class="status-actions">
-        <button type="button" class="status-btn present ${record?.status === 'P' ? 'active' : ''}" data-action="mark" data-status="P" ${locked ? 'disabled' : ''}>✓ Present</button>
-        <button type="button" class="status-btn absent ${record?.status === 'A' ? 'active' : ''}" data-action="mark" data-status="A" ${locked ? 'disabled' : ''}>× Absent</button>
+      <div class="status-actions" ${!record && locked ? "hidden" : ""}>
+        <button type="button" class="status-btn present ${record?.status === 'P' ? 'active' : ''}" data-action="mark" data-status="P" ${locked ? 'disabled' : ''}><svg class="ico i-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0Zm-14 0 3 3 5-6"/></svg>Present</button>
+        <button type="button" class="status-btn absent ${record?.status === 'A' ? 'active' : ''}" data-action="mark" data-status="A" ${locked ? 'disabled' : ''}><svg class="ico i-cross" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM9 9l6 6m0-6-6 6"/></svg>Absent</button>
       </div>
-      ${record ? '<button type="button" class="icon-btn undo-row-btn" data-action="undo" title="Undo this mark">↺</button>' : ''}
-      ${cancelled ? '<button type="button" class="icon-btn undo-row-btn" data-action="undo-cancel" title="Remove class cancellation">↺</button>' :
-        `<button type="button" class="cancel-class-btn" data-action="cancel" ${record || readOnly ? 'disabled' : ''}>⊘ Cancel class</button>`}
-      <span class="attendance-status ${record ? (record.status === 'P' ? 'is-present' : 'is-absent') : 'is-none'}">
+      ${record ? '<button type="button" class="icon-btn undo-row-btn" data-action="undo" title="Undo this mark"><svg class="ico i-undo" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v6h6m-6 0c6-9 17-6 17 2 0 5-4 8-9 8H8"/></svg></button>' : ''}
+      ${cancelled ? '<button type="button" class="icon-btn undo-row-btn" data-action="undo-cancel" title="Remove class cancellation"><svg class="ico i-undo" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v6h6m-6 0c6-9 17-6 17 2 0 5-4 8-9 8H8"/></svg></button>' :
+        `<button type="button" class="cancel-class-btn" data-action="cancel" ${record || readOnly ? 'disabled' : ''}>Cancel class</button>`}
+      <span class="attendance-status ${!locked ? "unmarked " : ""}${record ? (record.status === 'P' ? 'is-present' : 'is-absent') : 'is-none'}">
         <span class="status-dot"></span><span>${record ? (record.status === 'P' ? 'Present' : 'Absent') : cancelled ? 'Class cancelled' : 'Not marked'}</span>
       </span>
     </div>`;
@@ -1390,7 +1447,7 @@ function loadDay() {
    row.dataset.attendanceKey = key;
    const status = record.status === 'P' ? 'Present' : record.status === 'A' ? 'Absent' : 'Class cancelled';
    row.innerHTML = `<div class="time">${escapeHTML(sessionLabel(record))}</div><div class="subject">${escapeHTML(subjectById(record.subject)?.name || record.name || record.subject)}</div>
-     <div class="controls"><span>${status}${record.localOnly ? ' · Device only' : ''}</span><button type="button" class="icon-btn undo-row-btn" data-action="${record.status ? 'undo' : 'undo-cancel'}" title="Undo">↺</button></div>`;
+     <div class="controls"><span>${status}${record.localOnly ? ' · Device only' : ''}</span><button type="button" class="icon-btn undo-row-btn" data-action="${record.status ? 'undo' : 'undo-cancel'}" title="Undo"><svg class="ico i-undo" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v6h6m-6 0c6-9 17-6 17 2 0 5-4 8-9 8H8"/></svg></button></div>`;
    list.appendChild(row);
  }
 }
@@ -1408,11 +1465,11 @@ function renderSchedule() {
    column.className = 'day';
    column.innerHTML = `<h3>${day}</h3>`;
    for (const slot of classes) {
-     column.innerHTML += `<div class="class"><div class="time">${escapeHTML(slot[0])}</div><div class="subject">${escapeHTML(slot[1])}</div><div class="type">${escapeHTML(slot[2])} • counts toward ${escapeHTML(slot[1])}</div></div>`;
+     column.innerHTML += `<div class="class ${courseColor(slot[3])}"><div class="time">${escapeHTML(slot[0])}<div class="type">${escapeHTML(slot[2])}</div></div><div class="subject">${escapeHTML(slot[1])}</div></div>`;
    }
    box.appendChild(column);
  }
- if (!box.children.length) box.innerHTML = '<div class="empty">No weekly classes yet. Add them in Semester Settings.</div>';
+ if (!box.children.length) box.innerHTML = '<div class="empty">No weekly classes yet. Add them in Semesters.</div>';
 }
 
 function markClass(slot, date, status) {
@@ -1493,16 +1550,7 @@ document.getElementById('dayList').addEventListener('click', event => {
    showToast(record.status === 'P' ? 'Marked present' : 'Marked absent', record.status === 'P' ? '✓' : '×', 'Undo', () => undoMark(record));
  }
 });
-function showTab(id, button) {
- document.querySelectorAll('.section').forEach(section => section.classList.toggle('active', section.id === id));
- document.querySelectorAll('.tab').forEach(tab => tab.classList.toggle('active', tab === button));
- if (id === 'history') { drawTrend(); renderCalendar(); renderHistory(); }
- if (id === 'planner') { populatePlanner('planSubject2'); updatePlanner2(); }
- if (id === 'semesterSettings') refreshSettingsButtons();
-}
 
-function updateThemeButton(){const dark=data.theme==='dark';const btn=document.getElementById('themeBtn'),icon=document.getElementById('themeIcon'),label=document.getElementById('themeLabel');if(!btn)return;if(icon)icon.textContent=dark?'☀':'☾';if(label)label.textContent=dark?'Light':'Dark';btn.title=dark?'Switch to light mode':'Switch to dark mode';btn.setAttribute('aria-label',btn.title)}
-function toggleDark(){data.theme=data.theme==='dark'?'light':'dark';document.body.classList.toggle('dark',data.theme==='dark');localStorage.setItem('attendanceTheme',JSON.stringify(data.theme));updateThemeButton()}
 function openAccount(user) {
  accountKey = ACCOUNT_PREFIX + user.id;
  account = readStored(accountKey, null) || {settings:{}, records:{}, recovered:{}, prefs:{}, selected:null};
@@ -1669,7 +1717,10 @@ function onSignedIn(user) {
  document.body.classList.remove('auth-loading');
  document.getElementById('authGate').style.display = 'none';
  document.getElementById('appRoot').classList.remove('app-hidden');
+ showTab('summary');
  document.getElementById('signoutBtn').style.display = 'inline-block';
+ summaryBody.replaceChildren();
+ subjectSort.value='default';
  activeSemester = account.selected || knownSemesterIds()[0] || '';
  applySemesterView();
  const date = semesterStartView();
@@ -1686,7 +1737,7 @@ async function signOut() {
  signingOut = true;
  try {
    const {error} = await supabaseClient.auth.signOut({scope:'local'});
-   if (error) { showToast('Could not sign out. Try again.', '!'); return; }
+   if (error) { document.getElementById('profileStatus').textContent='Could not sign out. Try again.'; return; }
    clearSession();
  } finally {
    signingOut = false;
@@ -1703,11 +1754,21 @@ function clearSession() {
  flushTask = null;
  undoStack = [];
  closeSemesterEditor();
- closeModal('plannerModal');
  document.querySelectorAll('.toast').forEach(toast => toast.remove());
  document.getElementById('profileDialog').close();
  document.getElementById('authForm').reset();
  document.getElementById('profileForm').reset();
+ for (const id of ['overall','held','present','absent']) {
+   const el = document.getElementById(id);
+   if (el._raf) cancelAnimationFrame(el._raf);
+   el._raf = null;
+   delete el.dataset.rawValue;
+   el.textContent = id==='overall' ? '0.0%' : '0';
+ }
+ document.getElementById('progressArc').style.strokeDashoffset = 100;
+ for (const id of ['summaryBody','historyList','recent','dayList','schedule','summaryCalendar','calendar']) {
+   document.getElementById(id).replaceChildren();
+ }
  setAuthMode('signin');
  document.getElementById('appRoot').classList.add('app-hidden');
  document.getElementById('authGate').style.display = 'grid';
@@ -1891,7 +1952,6 @@ async function submitSemesterSettings(event) {
    closeSemesterEditor();
    if (draft.create) selectSemester(row.semester_id);
    else {
-     for (const select of document.querySelectorAll('#planSubject, #planSubject2')) select.dataset.targetSubject = '';
      updateSemesterView();
      save(false);
    }
@@ -2018,7 +2078,11 @@ function renderStudentProfile() {
  const name = typeof profile.name === 'string' ? profile.name : '';
  const college = typeof profile.college === 'string' ? profile.college : '';
  const roll = typeof profile.roll === 'string' ? profile.roll : '';
- document.getElementById('greeting').textContent = name ? `${greeting()}, ${name}` : greeting();
+ document.getElementById('greeting').textContent = name.trim() ? `${greeting()}, ${name.trim().split(/\s+/)[0]}` : greeting();
+ const avatar = document.getElementById('profileBtn');
+ const initials = name.trim().split(/\s+/).slice(0,2).map(word=>Array.from(word)[0]).join('');
+ if (initials) avatar.textContent = initials.toUpperCase();
+ else avatar.innerHTML = '<svg class="ico i-person" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM4 20c0-7 16-7 16 0"/></svg>';
  for (const [id, value] of [['studentCollege',college], ['studentRoll',roll ? `Roll ${roll}` : '']]) {
    const field = document.getElementById(id);
    field.textContent = value;
@@ -2082,40 +2146,96 @@ document.getElementById('closeProfileBtn').addEventListener('click', () => docum
 document.getElementById('profileForm').addEventListener('submit', saveProfile);
 setAuthMode(authMode);
 
-function drawTrend(){const canvas=document.getElementById('trendCanvas');if(!canvas)return;const ctx=canvas.getContext('2d'),rect=canvas.getBoundingClientRect(),dpr=window.devicePixelRatio||1,w=rect.width||600,h=rect.height||280;canvas.width=w*dpr;canvas.height=h*dpr;ctx.scale(dpr,dpr);ctx.clearRect(0,0,w,h);const records=Object.values(data.records).sort((a,b)=>a.date.localeCompare(b.date));if(!records.length){ctx.fillStyle=getComputedStyle(document.body).getPropertyValue('--muted');ctx.font='14px system-ui';ctx.fillText('Mark attendance to see your trend.',20,40);return}let p=0,n=0,pts=[];records.forEach(r=>{n++;if(r.status==='P')p++;pts.push({date:r.date,pct:p/n*100})});const pad={l:42,r:16,t:15,b:30},cw=w-pad.l-pad.r,ch=h-pad.t-pad.b;ctx.strokeStyle=getComputedStyle(document.body).getPropertyValue('--line');ctx.lineWidth=1;[0,25,50,75,100].forEach(v=>{const y=pad.t+ch-(v/100)*ch;ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(w-pad.r,y);ctx.stroke();ctx.fillStyle=getComputedStyle(document.body).getPropertyValue('--muted');ctx.font='10px system-ui';ctx.fillText(v+'%',6,y+3)});const y75=pad.t+ch-.75*ch;ctx.strokeStyle='#16a34a';ctx.setLineDash([5,5]);ctx.beginPath();ctx.moveTo(pad.l,y75);ctx.lineTo(w-pad.r,y75);ctx.stroke();ctx.setLineDash([]);ctx.strokeStyle='#5b5cf0';ctx.lineWidth=2.5;ctx.beginPath();pts.forEach((pt,i)=>{const x=pad.l+(pts.length===1?cw/2:i*cw/(pts.length-1)),y=pad.t+ch-(pt.pct/100)*ch;i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.stroke();pts.forEach((pt,i)=>{if(i===pts.length-1||pts.length<8){const x=pad.l+(pts.length===1?cw/2:i*cw/(pts.length-1)),y=pad.t+ch-(pt.pct/100)*ch;ctx.fillStyle='#5b5cf0';ctx.beginPath();ctx.arc(x,y,3.5,0,Math.PI*2);ctx.fill()}})}
-function changeMonth(n){calendarDate=new Date(calendarDate.getFullYear(),calendarDate.getMonth()+n,1);renderCalendar()}
-function renderCalendar(){
- const box=document.getElementById('calendar'),title=document.getElementById('calendarTitle');if(!box)return;
- const y=calendarDate.getFullYear(),m=calendarDate.getMonth();title.textContent=new Date(y,m,1).toLocaleDateString('en-IN',{month:'long',year:'numeric'});
- box.innerHTML=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(x=>`<div class="cal-label">${x}</div>`).join('');
- const first=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate(),prev=new Date(y,m,0).getDate();
- for(let i=0;i<first;i++)box.innerHTML+=`<div class="cal-day muted"><div class="num">${prev-first+i+1}</div></div>`;
- for(let d=1;d<=days;d++){
-  const ds=`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`,arr=Object.values(data.records).filter(r=>r.date===ds),pp=arr.filter(r=>r.status==='P').length,aa=arr.filter(r=>r.status==='A').length,today=ds===todayISO(),hol=holidayFor(ds);
-  const cancelledCount=Object.keys(data.cancelled||{}).filter(k=>k.startsWith(ds+'_')).length;
-  const cls=`cal-day ${today?'today ':''}${hol?'calendar-holiday ':''}${!hol&&cancelledCount?'calendar-cancelled':''}`;
-  const mark=hol?`<span>${hol.type==='Holiday'?'🎉':'📝'}</span>`:`<span class="p">${pp?'● '+pp:''}</span> <span class="a">${aa?'● '+aa:''}</span>${cancelledCount?` <span>⊘ ${cancelledCount}</span>`:''}`;
-  box.innerHTML+=`<div class="${cls}" onclick="jumpToDate('${ds}')"><div class="num">${d}</div><div class="marks">${mark}</div></div>`;
+function drawTrend() {
+ const canvas = document.getElementById('trendCanvas');
+ const ctx = canvas.getContext('2d');
+ const {width:w,height:h} = canvas.getBoundingClientRect();
+ if (!w || !h) return;
+ const dpr = window.devicePixelRatio || 1;
+ canvas.width = Math.round(w*dpr);
+ canvas.height = Math.round(h*dpr);
+ ctx.scale(dpr,dpr);
+ const style=getComputedStyle(document.body);
+ const color=name=>style.getPropertyValue('--'+name).trim();
+ const rows=sortedHistory().reverse();
+ ctx.font='11px system-ui';
+ ctx.fillStyle=color('muted');
+ if (!rows.length) {
+   ctx.textAlign='center';
+   ctx.fillText('Mark attendance to see your trend.',w/2,h/2,w-10);
+   canvas.setAttribute('aria-label','No attendance recorded yet');
+   return;
  }
- while(box.children.length%7)box.innerHTML+='<div class="cal-day muted"></div>';
+ const left=39, right=w-9, bottom=h-31, top=16;
+ const y=pct=>bottom-(bottom-top)*pct/100;
+ ctx.textAlign='right';
+ ctx.textBaseline='middle';
+ for (const pct of [0,25,50,75,100]) {
+   ctx.fillText(pct+'%',left-9,y(pct));
+   ctx.strokeStyle=color(pct===75?'green':'line');
+   ctx.setLineDash(pct===75 ? [4,4] : []);
+   ctx.beginPath();
+   ctx.moveTo(left,y(pct));
+   ctx.lineTo(right,y(pct));
+   ctx.stroke();
+ }
+ ctx.setLineDash([]);
+ let attended=0;
+ const pts=rows.map((row,i)=>{
+   if (row.status==='P') attended++;
+   return {x:rows.length===1 ? (left+right)/2 : left+(right-left)*i/(rows.length-1),y:y(100*attended/(i+1))};
+ });
+ const first=pts[0],last=pts.at(-1);
+ const dayLabel=iso=>new Date(iso+'T00:00:00').toLocaleDateString('en-IN',{month:'short',day:'numeric'});
+ const start=dayLabel(rows[0].date), end=dayLabel(rows.at(-1).date);
+ const sameDay=rows[0].date===rows.at(-1).date;
+ ctx.textAlign=sameDay?'center':'left';
+ ctx.fillText(start,sameDay?(left+right)/2:left,h-10);
+ if (!sameDay) {
+   ctx.textAlign='right';
+   ctx.fillText(end,right,h-10);
+   const middle=dayLabel(rows[Math.floor(rows.length/2)].date);
+   if (w>350 && middle!==start && middle!==end) {
+     ctx.textAlign='center';
+     ctx.fillText(middle,(left+right)/2,h-10);
+   }
+ }
+ const accent=color('accent');
+ const fill=ctx.createLinearGradient(0,top,0,bottom);
+ fill.addColorStop(0,accent+'32');
+ fill.addColorStop(1,accent+'00');
+ ctx.beginPath();
+ ctx.moveTo(first.x,first.y);
+ for (const pt of pts) ctx.lineTo(pt.x,pt.y);
+ ctx.lineJoin='round';
+ ctx.strokeStyle=accent;
+ ctx.lineWidth=2.4;
+ ctx.stroke();
+ ctx.lineTo(last.x,bottom);
+ ctx.lineTo(first.x,bottom);
+ ctx.closePath();
+ ctx.fillStyle=fill;
+ ctx.fill();
+ ctx.fillStyle=accent;
+ ctx.strokeStyle=color('solid');
+ for (const pt of pts.length<8 ? pts : [last]) {
+   ctx.beginPath();
+   ctx.arc(pt.x,pt.y,4.5,0,Math.PI*2);
+   ctx.fill();
+   ctx.stroke();
+ }
+ canvas.setAttribute('aria-label',`Cumulative attendance from ${start} to ${end}. Attended ${attended} of ${rows.length} classes, ${(100*attended/rows.length).toFixed(1)} percent. Target 75 percent.`);
 }
 
-function jumpToDate(ds){document.getElementById('datePicker').value=ds;const btn=[...document.querySelectorAll('.tab')].find(x=>x.textContent.includes('Mark'));showTab('daily',btn);loadDay()}
-function renderHistory(){const list=document.getElementById('historyList'),arr=Object.values(data.records).sort((a,b)=>b.date.localeCompare(a.date)||(a.session||'').localeCompare(b.session||''));if(!arr.length){list.innerHTML='<div class="empty">No attendance history yet.</div>';return}list.innerHTML=arr.map(r=>`<div class="history-row"><span class="date">${new Date(r.date+'T00:00:00').toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'})}</span><span><b>${escapeHTML(subjectById(r.subject)?.name || r.subject)}</b><br><span style="color:var(--muted);font-size:10px">${escapeHTML(sessionLabel(r))}${r.localOnly?' · Device only':''}</span></span><span class="badge ${r.status==='P'?'good':'bad'}">${r.status==='P'?'Present':'Absent'}</span></div>`).join('')}
-function updateTableScrollState(){const wrap=document.getElementById('summaryTableWrap');if(!wrap)return;const canScroll=wrap.scrollWidth>wrap.clientWidth+2;wrap.classList.toggle('scrollable',canScroll);const atEnd=wrap.scrollLeft+wrap.clientWidth>=wrap.scrollWidth-2;wrap.classList.toggle('scrolled-end',atEnd)}
-(function(){const wrap=document.getElementById('summaryTableWrap');if(wrap){wrap.addEventListener('scroll',updateTableScrollState,{passive:true});window.addEventListener('resize',updateTableScrollState)}})();
 function renderAll() {
  renderSummary();
  loadDay();
  updateUndoLastButton();
- updatePlanner();
- updatePlanner2();
  if (document.getElementById('history').classList.contains('active')) {
    drawTrend();
    renderCalendar();
    renderHistory();
  }
- updateTableScrollState();
 }
 
 function updateOffline() {
@@ -2134,7 +2254,7 @@ window.addEventListener('resize', () => {
  if (document.getElementById('history').classList.contains('active')) drawTrend();
 });
 window.addEventListener('keydown', event => {
- if (!currentUser || event.target.matches('input,select,textarea')) return;
+ if (!currentUser || event.target.matches('input,select,textarea') || event.ctrlKey || event.metaKey || event.altKey || document.querySelector('dialog[open]')) return;
  if (event.key.toLowerCase() === 'u') undoLast();
  if (event.key.toLowerCase() === 'd') toggleDark();
 });
@@ -2147,7 +2267,13 @@ document.getElementById('semesterSelect').addEventListener('change', event => {
  closeSemesterEditor();
  selectSemester(event.target.value);
 });
-document.getElementById('datePicker').addEventListener('change', loadDay);
+document.getElementById('datePicker').addEventListener('change', event => {
+ loadDay();
+ if (!event.target.value) return;
+ calendarDate = new Date(event.target.value + 'T00:00:00');
+ summaryCalendarDate = new Date(calendarDate);
+ renderSummaryCalendar();
+});
 const scrollTop = document.getElementById('scrollTop');
 window.addEventListener('scroll', () => scrollTop.classList.toggle('show', window.scrollY > 400), {passive:true});
 scrollTop.addEventListener('click', () => window.scrollTo({top:0, behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'}));
@@ -2156,8 +2282,7 @@ updateThemeButton();
 updateOffline();
 
 document.getElementById('quickSemesterBtn').addEventListener('click', () => {
- const tab = document.getElementById('semesterSettingsTab');
- showTab('semesterSettings', tab);
+ showTab('semesterSettings');
  openSemesterEditor(true);
 });
 supabaseClient.auth.onAuthStateChange((event, session) => {
