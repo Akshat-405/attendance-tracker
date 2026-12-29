@@ -1,6 +1,6 @@
 const SCOPE = self.registration.scope;
 const CACHE_PREFIX = 'attendance-tracker:' + SCOPE;
-const CACHE = CACHE_PREFIX + ':v6';
+const CACHE = CACHE_PREFIX + ':v7';
 const SUPABASE_SCRIPT = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
 const APP = ['./', './index.html', './manifest.json', './icon.svg'];
 
