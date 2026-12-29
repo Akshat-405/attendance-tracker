@@ -3,8 +3,8 @@
   "short_name": "Attendance",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#edf4ff",
-  "theme_color": "#edf4ff",
+  "background_color": "#f1f2f7",
+  "theme_color": "#f1f2f7",
   "description": "Personal cloud-synced college attendance tracker",
   "icons": [
     {"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}
