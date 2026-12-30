@@ -456,6 +456,19 @@ i.present{background:var(--present)}i.absent{background:#fa6376}i.holiday{backgr
 .auth-submit{width:100%;margin-top:19px;min-height:48px;font-size:15px}
 .auth-error:not(:empty){font-size:13px;color:var(--text);margin:14px 0;padding:12px;background:var(--soft);border-radius:12px}
 .auth-actions{margin-top:8px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.google-auth{margin-top:20px}
+.google-button{
+ width:100%;min-height:48px;background:#fff;color:#1f1f1f;border-color:#747775;
+ font:500 14px/20px Roboto,system-ui,sans-serif;letter-spacing:.1px;gap:12px;
+}
+.dark .google-button{background:#131314;color:#e3e3e3;border-color:#8e918f}
+.google-button:hover:enabled{box-shadow:inset 0 0 0 30px #74777512}
+.google-button svg{flex:none}
+.auth-divider{display:flex;align-items:center;gap:12px;margin:18px 0;color:var(--muted);font-size:12px}
+.auth-divider:before,.auth-divider:after{content:"";flex:1;height:1px;background:var(--line)}
+.auth-box[data-mode="signup"] .auth-art{min-height:84px;padding-block:14px}
+.auth-box[data-mode="signup"] .auth-content{padding-top:18px}
+.auth-box[data-mode="signup"] label{margin-top:12px}
 footer{max-width:640px;text-align:center;margin:26px auto 0;color:var(--muted);font-size:12px;line-height:1.7;text-wrap:balance}
 .scroll-top{background:var(--solid);position:fixed;right:18px;bottom:22px;z-index:4;display:none;box-shadow:var(--shadow)}
 .scroll-top.show{display:grid;place-items:center}
@@ -915,6 +928,19 @@ footer{max-width:640px;text-align:center;margin:26px auto 0;color:var(--muted);f
     <div class="auth-content">
     <h2 id="authHeading">Welcome back</h2>
     <p id="authIntro">Sign in to see your semesters and attendance.</p>
+    <div class="google-auth" id="googleAuth">
+      <button class="google-button" id="googleBtn" type="button">
+        <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true">
+          <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5Z"/>
+          <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65Z"/>
+          <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.28-3.14.76-4.59l-7.98-6.19A23.93 23.93 0 0 0 0 24c0 3.88.93 7.54 2.56 10.78l7.97-6.19Z"/>
+          <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.31-8.16 2.31-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48Z"/>
+        </svg>
+        <span>Continue with Google</span>
+      </button>
+      <div class="auth-error" id="googleStatus" role="status"></div>
+      <div class="auth-divider">or use email</div>
+    </div>
     <form id="authForm">
       <div id="authProfileFields" class="auth-profile-fields" hidden>
         <label for="authName">Name <span class="sub">(optional)</span></label>
@@ -2031,6 +2057,16 @@ function flushPending() {
 
 function onSignedIn(user) {
  if (!user?.id || authMode === 'recovery') return refreshTask;
+ if (currentUser && currentUser.id !== user.id) clearSession();
+ if (needsStudentProfile(user)) {
+   if (pendingProfileId !== user.id) startStudentProfile(user);
+   return;
+ }
+ if (pendingProfileId) {
+   pendingProfileId = null;
+   authForm.reset();
+   setAuthMode('signin');
+ }
  if (currentUser?.id === user.id) {
    const gainedLegacyAccess = user.app_metadata?.attendance_legacy_owner === true &&
      currentUser.app_metadata?.attendance_legacy_owner !== true;
@@ -2067,13 +2103,15 @@ async function signOut() {
  try {
    const {error} = await supabaseClient.auth.signOut({scope:'local'});
    if (error) { document.getElementById('profileStatus').textContent='Could not sign out. Try again.'; return; }
-   clearSession();
+   // SIGNED_OUT may already have cleared the form while signOut was awaiting.
+   if (currentUser) clearSession();
  } finally {
    signingOut = false;
  }
 }
 
 function clearSession() {
+ pendingProfileId = null;
  currentUser = null;
  account = null;
  accountKey = '';
@@ -2313,12 +2351,16 @@ document.getElementById('editSubjects').addEventListener('change', () => {
 });
 const authFields = {
  signin:{title:'Welcome back', intro:'Sign in to see your semesters and attendance.', action:'Sign in'},
- signup:{title:'Create your account', intro:'Add your college and roll number to set up your student profile.', action:'Create account'},
+ signup:{title:'Create your account', intro:'Set up your student profile to track attendance.', action:'Create account'},
+ complete:{title:'Finish your profile', intro:'Add your college and roll number to continue.', action:'Save and continue'},
  forgot:{title:'Reset your password', intro:'Enter your email to request a reset link.', action:'Send reset link'},
  recovery:{title:'Set a new password', intro:'Use at least eight characters.', action:'Save password'}
 };
 const authForm = document.getElementById('authForm');
 const authPassword = document.getElementById('authPassword');
+const googleBtn = document.getElementById('googleBtn');
+const googleStatus = document.getElementById('googleStatus');
+let pendingProfileId = null;
 let authMode = new URLSearchParams(location.hash.slice(1)).get('type') === 'recovery' ? 'recovery' : 'signin';
 let authBusy = false;
 let profileSaving = false;
@@ -2328,17 +2370,25 @@ function authRedirectURL() { return location.origin + location.pathname; }
 function setAuthMode(mode, message = '') {
  authMode = mode;
  const fields = authFields[mode];
+ const showProfile = mode === 'signup' || mode === 'complete';
+ const showEmail = mode !== 'recovery' && mode !== 'complete';
+ const showPassword = mode !== 'forgot' && mode !== 'complete';
+ document.querySelector('.auth-box').dataset.mode = mode;
+ document.getElementById('googleAuth').hidden = mode !== 'signin' && mode !== 'signup';
+ googleStatus.textContent = '';
  document.getElementById('authHeading').textContent = fields.title;
  document.getElementById('authIntro').textContent = fields.intro;
  document.getElementById('authSubmit').textContent = fields.action;
  document.getElementById('authError').textContent = message;
- document.getElementById('authProfileFields').hidden = mode !== 'signup';
- document.getElementById('authEmailField').hidden = mode === 'recovery';
- document.getElementById('authPasswordField').hidden = mode === 'forgot';
- document.getElementById('authCollege').required = mode === 'signup';
- document.getElementById('authRoll').required = mode === 'signup';
- document.getElementById('authEmail').required = mode !== 'recovery';
- authPassword.required = mode !== 'forgot';
+ document.getElementById('authProfileFields').hidden = !showProfile;
+ document.getElementById('authEmailField').hidden = !showEmail;
+ document.getElementById('authPasswordField').hidden = !showPassword;
+ document.getElementById('authCollege').required = showProfile;
+ document.getElementById('authRoll').required = showProfile;
+ document.getElementById('authEmail').required = showEmail;
+ document.getElementById('authEmail').disabled = !showEmail;
+ authPassword.required = showPassword;
+ authPassword.disabled = !showPassword;
  authPassword.minLength = mode === 'signup' || mode === 'recovery' ? 8 : 0;
  authPassword.autocomplete = mode === 'signup' || mode === 'recovery' ? 'new-password' : 'current-password';
  authPassword.type = 'password';
@@ -2346,7 +2396,8 @@ function setAuthMode(mode, message = '') {
  const toggle = document.getElementById('togglePassword');
  toggle.textContent = 'Show';
  toggle.setAttribute('aria-label', 'Show password');
- document.getElementById('authSwitch').textContent = mode === 'signin' ? 'Create an account' : 'Back to sign in';
+ document.getElementById('authSwitch').textContent = mode === 'signin' ? 'Create an account' :
+   mode === 'complete' ? 'Use another account' : 'Back to sign in';
  document.getElementById('forgotPassword').hidden = mode !== 'signin';
 }
 
@@ -2355,22 +2406,115 @@ function readProfileFields(prefix) {
  return {name:value('Name'), college:value('College'), roll:value('Roll')};
 }
 
+function needsStudentProfile(user) {
+ // Linked email accounts and legacy owners keep their existing onboarding.
+ if (user.app_metadata?.provider !== 'google' || user.app_metadata.attendance_legacy_owner === true) return false;
+ const profile = profileFor(user);
+ return [profile.college, profile.roll].some(value => typeof value !== 'string' || !value.trim());
+}
+
+function startStudentProfile(user) {
+ pendingProfileId = user.id;
+ authForm.reset();
+ setAuthMode('complete');
+ const profile = profileFor(user);
+ const values = {
+   Name:profile.name || user.user_metadata?.full_name || user.user_metadata?.name,
+   College:profile.college, Roll:profile.roll
+ };
+ for (const [key,value] of Object.entries(values)) {
+   const input = document.getElementById('auth' + key);
+   input.value = typeof value === 'string' ? value.slice(0,input.maxLength) : '';
+ }
+ if (user.email) document.getElementById('authIntro').textContent = 'Signed in as ' + user.email;
+}
+
+function setAuthBusy(busy) {
+ authBusy = busy;
+ for (const id of ['googleBtn','authSubmit','authSwitch','forgotPassword']) document.getElementById(id).disabled = busy;
+}
+
+async function signupReady() {
+ const {data, error} = await supabaseClient.rpc('attendance_signup_ready');
+ return !error && data === true;
+}
+
+async function continueWithGoogle() {
+ if (authBusy || !['signin','signup'].includes(authMode)) return;
+ setAuthBusy(true);
+ document.getElementById('authError').textContent = '';
+ googleStatus.textContent = 'Opening Google…';
+ let leaving = false;
+ try {
+   // OAuth can create an account from either screen. Check the same migration
+   // guard as email signup and avoid sending students to a disabled provider.
+   const [ready, settings] = await Promise.all([
+     signupReady(),
+     fetch(SUPABASE_URL + '/auth/v1/settings', {
+       headers:{apikey:SUPABASE_PUBLISHABLE_KEY}, cache:'no-store', signal:AbortSignal.timeout(12000)
+     })
+   ]);
+   if (!settings.ok) throw new Error('Auth settings unavailable');
+   const {external} = await settings.json();
+   if (!ready || !external?.google) {
+     googleStatus.textContent = 'Google sign-in is unavailable right now. You can still use email.';
+     return;
+   }
+   if (currentUser || pendingProfileId || authMode === 'recovery') return;
+   const {error} = await supabaseClient.auth.signInWithOAuth({
+     provider:'google', options:{redirectTo:authRedirectURL(), queryParams:{prompt:'select_account'}}
+   });
+   if (error) throw error;
+   leaving = true;
+ } catch {
+   googleStatus.textContent = 'Could not open Google. Check your connection or use email.';
+ } finally {
+   if (!leaving) setAuthBusy(false);
+ }
+}
+
+googleBtn.addEventListener('click', continueWithGoogle);
+window.addEventListener('pageshow', event => {
+ // The browser may restore the pre-redirect form when the user presses Back.
+ if (event.persisted && googleStatus.textContent) {
+   setAuthBusy(false);
+   googleStatus.textContent = '';
+ }
+});
+
 async function submitAuth(event) {
  event.preventDefault();
  if (authBusy) return;
  const mode = authMode;
  const email = document.getElementById('authEmail').value.trim();
  const password = authPassword.value;
- const button = document.getElementById('authSubmit'), message = document.getElementById('authError');
- authBusy = true;
- for (const control of [button, document.getElementById('authSwitch'), document.getElementById('forgotPassword')]) control.disabled = true;
+ const message = document.getElementById('authError');
+ setAuthBusy(true);
+ googleStatus.textContent = '';
  message.textContent = '';
  try {
-   if (mode === 'signup') {
+   if (mode === 'signup' || mode === 'complete') {
      const profile = readProfileFields('auth');
      if (!profile.college || !profile.roll) { message.textContent = 'Enter your college name and roll number.'; return; }
-     const readiness = await supabaseClient.rpc('attendance_signup_ready');
-     if (readiness.error || readiness.data !== true) {
+     if (mode === 'complete') {
+       const owner = pendingProfileId;
+       const {data:{session}} = await supabaseClient.auth.getSession();
+       if (!owner || pendingProfileId !== owner) return;
+       if (session?.user.id !== owner) {
+         clearSession();
+         setAuthMode('signin', 'Your session changed. Please sign in again.');
+         return;
+       }
+       const {data:result,error} = await supabaseClient.auth.updateUser({data:{attendance_profile:profile}});
+       if (pendingProfileId !== owner) return;
+       if (error || result.user?.id !== owner || needsStudentProfile(result.user)) {
+         message.textContent = 'Could not save your profile. Please try again.';
+         return;
+       }
+       await onSignedIn(result.user);
+       return;
+     }
+     if (!await signupReady()) {
        message.textContent = 'Account creation is currently unavailable. Existing users can sign in.';
        return;
      }
@@ -2397,8 +2541,7 @@ async function submitAuth(event) {
  } catch {
    message.textContent = 'Could not reach the account service. Please try again.';
  } finally {
-   authBusy = false;
-   for (const control of [button, document.getElementById('authSwitch'), document.getElementById('forgotPassword')]) control.disabled = false;
+   setAuthBusy(false);
  }
 }
 
@@ -2462,12 +2605,19 @@ async function saveProfile(event) {
 }
 
 authForm.addEventListener('submit', submitAuth);
-document.getElementById('authSwitch').addEventListener('click', () => {
- if (authMode === 'recovery') {
-   void supabaseClient.auth.signOut({scope:'local'}).then(({error}) => {
-     if (error) document.getElementById('authError').textContent = 'Could not end the reset session. Try again.';
-     else setAuthMode('signin');
-   }).catch(() => { document.getElementById('authError').textContent = 'Could not end the reset session. Try again.'; });
+document.getElementById('authSwitch').addEventListener('click', async () => {
+ if (authBusy) return;
+ if (authMode === 'recovery' || authMode === 'complete') {
+   setAuthBusy(true);
+   try {
+     const {error} = await supabaseClient.auth.signOut({scope:'local'});
+     if (error) throw error;
+     if (pendingProfileId || authMode === 'recovery') clearSession();
+   } catch {
+     document.getElementById('authError').textContent = 'Could not sign out. Try again.';
+   } finally {
+     setAuthBusy(false);
+   }
  } else setAuthMode(authMode === 'signin' ? 'signup' : 'signin');
 });
 document.getElementById('forgotPassword').addEventListener('click', () => setAuthMode('forgot'));
@@ -3270,10 +3420,10 @@ document.getElementById('quickSemesterBtn').addEventListener('click', () => {
 supabaseClient.auth.onAuthStateChange((event, session) => {
  setTimeout(() => {
    if (event === 'PASSWORD_RECOVERY') {
-     if (currentUser) clearSession();
+     if (currentUser || pendingProfileId) clearSession();
      setAuthMode('recovery');
    } else if (event === 'SIGNED_OUT') {
-     if (currentUser) clearSession();
+     if (currentUser || pendingProfileId) clearSession();
    } else if (session?.user && authMode !== 'recovery') {
      void onSignedIn(session.user);
    }
@@ -3281,7 +3431,11 @@ supabaseClient.auth.onAuthStateChange((event, session) => {
 });
 (async () => {
  const {data:{session}, error} = await supabaseClient.auth.getSession();
+ const failedRedirect = [new URLSearchParams(location.hash.slice(1)), new URLSearchParams(location.search)]
+   .some(params => params.has('error') || params.has('error_description') || params.has('error_code'));
+ if (failedRedirect) history.replaceState(history.state, '', authRedirectURL());
  if (session?.user && authMode !== 'recovery') await onSignedIn(session.user);
+ else if (failedRedirect) setAuthMode('signin', 'Sign-in was cancelled or the link expired. Try again or use email.');
  else if (!session && authMode === 'recovery') setAuthMode('signin', 'This reset link has expired. Request a new one.');
  else if (error) document.getElementById('authError').textContent = 'Could not resume your session. Sign in again.';
 })();
