@@ -774,6 +774,82 @@ footer{max-width:640px;text-align:center;margin:26px auto 0;color:var(--muted);f
 .page-clip .calendar.neighbor{border-radius:12px;background:var(--soft)}
 .course.unfolding summary .i-down{transition:none}
 
+/* Interactive trend, day selector, activity shortcuts and theme switch */
+#trendSeek,.day-rail,#schedule,#themeBtn,.history-row,.recent-row{
+ touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
+}
+#trendSeek{
+ position:absolute;inset:0 8px 0 38px;width:calc(100% - 46px);height:100%;padding:0;margin:0;
+ border:0;border-radius:8px;appearance:none;-webkit-appearance:none;cursor:ew-resize;background:transparent;
+}
+#trendSeek::-webkit-slider-thumb{appearance:none;width:2px;height:100%;background:transparent}
+#trendSeek::-moz-range-thumb{width:2px;height:100%;border:none;background:transparent}
+#trendSeek::-moz-range-track{background:transparent}
+.trend-guide,.trend-hint{position:absolute;z-index:1;pointer-events:none}
+.trend-guide{
+ top:16px;bottom:31px;width:1px;left:var(--point);border-left:1px dashed var(--accent);
+ transition:left 60ms linear;
+}
+.trend-guide:before{
+ content:"";position:absolute;top:var(--level);left:-1px;translate:-50% -50%;width:10px;height:10px;
+ background:var(--accent);border:2px solid var(--paper);border-radius:50%;
+ box-shadow:0 0 0 5px color-mix(in srgb,var(--accent) 18%,transparent);
+ transition:top 60ms linear;
+}
+.trend-hint{
+ width:min(186px,100%);left:clamp(0px,calc(var(--point) - 93px),calc(100% - 186px));top:var(--hint-y);
+ padding:10px 13px;border-radius:17px;background:var(--dock);border:1px solid var(--rim);
+ backdrop-filter:blur(18px);box-shadow:var(--shadow);animation:enter .2s var(--ease);transition:left .09s linear;
+}
+.trend-hint strong{color:var(--accent);font-size:16px}
+.trend-hint div{display:flex;justify-content:space-between;align-items:center;gap:5px}
+.trend-hint small{font-size:11px}
+.trend-hint span{display:block;margin:2px 0;font-size:12px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.day-rail{
+ display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);padding:4px;
+ position:relative;isolation:isolate;width:min(100%,510px);margin-top:16px;border-radius:28px;
+ background:var(--soft);border:1px solid var(--line);
+}
+.day-rail button{
+ z-index:1;border:0;background:none!important;min-height:40px;padding:0;border-radius:24px;
+ font-size:13px;font-weight:550;color:var(--muted);transition:color .15s,scale .2s var(--settle);
+}
+.day-rail button.day-focus{color:var(--accent);font-weight:650}
+.day-rail .day-light{
+ position:absolute;inset:4px auto 4px 4px;width:calc((100% - 8px) / var(--count));
+ border-radius:24px;background:var(--glass);border:1px solid var(--rim);
+ box-shadow:var(--shadow);transform:translateX(calc(var(--pos,0)*100%));transition:transform .38s var(--settle);
+}
+.day-rail.tracking .day-light{transition:none}
+@media (prefers-reduced-motion:no-preference){
+ .day-rail.tracking button.day-focus{scale:1.1}
+ .day-rail.tracking .day-light{scale:1.04 1.08}
+}
+#timetable{overflow:clip}
+#schedule.single .day .class{display:grid;grid-template-columns:minmax(92px,23%) 1fr;align-items:center;gap:12px}
+#schedule.single .day .subject{margin:0}
+@media(max-width:430px){.day-rail button{font-size:11.5px}}
+.theme-track{
+ width:48px;height:28px;padding:3px;margin-left:auto;border-radius:20px;flex:none;
+ background:color-mix(in srgb,var(--accent) var(--tint,15%),var(--soft));
+ box-shadow:inset 0 0 0 1px var(--line);transition:background .2s;
+}
+.dark .theme-track{--tint:85%;--shift:20px}
+.theme-track::before{
+ content:"";display:block;width:22px;height:22px;border-radius:50%;background:#fff;
+ box-shadow:0 1px 5px #0c144440,inset 0 -2px 2px #43598c13;
+ transform:translateX(var(--shift,0px));transition:transform .34s var(--settle);
+}
+.theme-track.tracking,.theme-track.tracking::before{transition:none}
+#recent,#historyList{overflow:clip;overflow-clip-margin:5px}
+.history-row,.recent-row{position:relative}
+.history-row::before,.recent-row::before{
+ content:'→';position:absolute;display:grid;place-items:center;left:-46px;top:50%;translate:0 -50%;
+ width:34px;height:34px;border-radius:50%;background:var(--soft);color:var(--accent);font-size:20px;
+ transition:background .16s,color .16s;
+}
+.history-row.ready::before,.recent-row.ready::before{color:var(--paper);background:var(--accent)}
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -875,7 +951,7 @@ footer{max-width:640px;text-align:center;margin:26px auto 0;color:var(--muted);f
     <div class="account-controls"><label for="semesterSelect">Semester</label>    <div class="semester-picker">
       <label class="select-shell"><svg class="ico i-cap" viewBox="0 0 24 24" aria-hidden="true"><path d="m2 9 10-5 10 5-10 5ZM6 11v6q6 5 12 0v-6M22 9v7"/></svg><select id="semesterSelect" aria-label="Current semester"></select><svg class="ico i-down" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></label>
       <button type="button" id="quickSemesterBtn" aria-label="New semester" title="New semester"><svg class="ico i-plus" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg><span>New semester</span></button>
-    </div>      <button type="button" class="menu-action" onclick="openSemesterSettings()" aria-controls="semesterSettings" id="semesterSettingsTab"><svg class="ico i-stack" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l9-5 9 5-9 5ZM3 12l9 5 9-5M3 16l9 5 9-5"/></svg><span>Manage semesters</span></button>      <button type="button" class="theme menu-action" onclick="toggleDark()" id="themeBtn" aria-label="Switch theme"><svg class="ico i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 13A9 9 0 1 1 11 3a7.6 7.6 0 0 0 10 10Z"/></svg><svg class="ico i-sun" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0ZM12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5m13 13L20 20m0-16-1.5 1.5m-13 13L4 20"/></svg><span id="modeAction"></span></button></div><details id="accountDetails"><summary>Edit student profile</summary><div class="profile-fields">
+    </div>      <button type="button" class="menu-action" onclick="openSemesterSettings()" aria-controls="semesterSettings" id="semesterSettingsTab"><svg class="ico i-stack" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l9-5 9 5-9 5ZM3 12l9 5 9-5M3 16l9 5 9-5"/></svg><span>Manage semesters</span></button>      <button type="button" class="theme menu-action" onclick="toggleDark()" id="themeBtn" aria-label="Switch theme"><svg class="ico i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 13A9 9 0 1 1 11 3a7.6 7.6 0 0 0 10 10Z"/></svg><svg class="ico i-sun" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0ZM12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5m13 13L20 20m0-16-1.5 1.5m-13 13L4 20"/></svg><span id="modeAction">Dark mode</span><span aria-hidden="true" class="theme-track"></span></button></div><details id="accountDetails"><summary>Edit student profile</summary><div class="profile-fields">
       <label class="field">Name <input id="profileName" maxlength="80" autocomplete="name"></label>
       <label class="field">College name <input id="profileCollege" maxlength="120" autocomplete="organization" required></label>
       <label class="field">Roll number <input id="profileRoll" maxlength="40" autocapitalize="characters" spellcheck="false" required></label>
@@ -978,7 +1054,11 @@ footer{max-width:640px;text-align:center;margin:26px auto 0;color:var(--muted);f
   <section id="history" class="section">
     <div class="glass trend-panel">
       <h2>Attendance trend</h2>
-      <div class="chart-wrap"><canvas role="img" id="trendCanvas" aria-label="Cumulative attendance chart"></canvas></div>
+      <div class="chart-wrap"><canvas role="img" id="trendCanvas" aria-label="Cumulative attendance chart"></canvas>
+        <input type="range" min="0" step="1" id="trendSeek" aria-label="Explore attendance by class" hidden>
+        <div class="trend-guide" aria-hidden="true" hidden></div>
+        <div class="trend-hint" aria-hidden="true" hidden><div><strong></strong><time></time></div><span></span><small></small></div>
+      </div>
       <div class="legend"><span><i></i>Cumulative attendance</span><span><i class="target"></i>75% target</span></div>
     </div>
     <div class="glass calendar-panel">
@@ -992,7 +1072,9 @@ footer{max-width:640px;text-align:center;margin:26px auto 0;color:var(--muted);f
     </div>
     <div class="glass history-panel"><h2>Class history</h2><div id="historyList"></div></div>
   </section>
-  <section id="timetable" class="glass section"><h2>Weekly timetable</h2><div class="schedule" id="schedule"></div></section>
+  <section id="timetable" class="glass section"><h2>Weekly timetable</h2>
+    <div id="dayRail" class="day-rail" role="group" aria-label="Show classes by day" hidden></div>
+    <div class="schedule" id="schedule"></div></section>
 
 <section id="semesterSettings" class="glass section">
  <div class="section-head"><div><h2>Semesters</h2><p>Set up the subjects, weekly classes and holidays for each semester.</p></div></div>
@@ -1407,10 +1489,12 @@ function showTab(id) {
 
 function updateThemeButton() {
  const dark = data.theme==='dark';
- document.getElementById('modeAction').textContent=dark?'Use light mode':'Use dark mode';
+ const toggle=document.getElementById('themeBtn');
+ toggle.setAttribute('role','switch');
+ toggle.setAttribute('aria-checked',String(dark));
  for (const btn of document.querySelectorAll('.theme')) {
    btn.title = dark ? 'Switch to light mode' : 'Switch to dark mode';
-   btn.setAttribute('aria-label',btn.title);
+   btn.setAttribute('aria-label',btn===toggle?'Dark mode':btn.title);
  }
  document.querySelector('meta[name="theme-color"]').content = dark ? '#0d0f18' : '#f1f2f7';
 }
@@ -1712,6 +1796,7 @@ function renderSchedule() {
    }
    box.appendChild(column);
  }
+ renderDayRail();
  if (!box.children.length) box.innerHTML = '<div class="empty">No weekly classes yet. Add them in Semesters.</div>';
 }
 
@@ -2010,7 +2095,9 @@ function clearSession() {
    el.textContent = id==='overall' ? '0.0' : '0';
  }
  document.getElementById('progressArc').style.width = '0%';
- for (const id of ['summaryBody','historyList','recent','dayList','schedule','summaryCalendar','calendar']) {
+ setTrendPoints([],[]);
+ dayRail.removeAttribute('data-day');
+ for (const id of ['dayRail','summaryBody','historyList','recent','dayList','schedule','summaryCalendar','calendar']) {
    document.getElementById(id).replaceChildren();
  }
  setAuthMode('signin');
@@ -2411,6 +2498,7 @@ function drawTrend() {
  ctx.fillStyle=color('muted');
  if (!rows.length) {
    ctx.textAlign='center';
+   setTrendPoints([],[]);
    ctx.fillText('Mark attendance to see your trend.',w/2,h/2,w-10);
    canvas.setAttribute('aria-label','No attendance recorded yet');
    return;
@@ -2432,8 +2520,9 @@ function drawTrend() {
  let attended=0;
  const pts=rows.map((row,i)=>{
    if (row.status==='P') attended++;
-   return {x:rows.length===1 ? (left+right)/2 : left+(right-left)*i/(rows.length-1),y:y(100*attended/(i+1))};
+   return {count:attended,x:rows.length===1 ? (left+right)/2 : left+(right-left)*i/(rows.length-1),y:y(100*attended/(i+1))};
  });
+ setTrendPoints(pts,rows);
  const first=pts[0],last=pts.at(-1);
  const dayLabel=iso=>new Date(iso+'T00:00:00').toLocaleDateString('en-IN',{month:'short',day:'numeric'});
  const start=dayLabel(rows[0].date), end=dayLabel(rows.at(-1).date);
@@ -2578,8 +2667,9 @@ function bindGestures() {
    if (!e.isPrimary || e.button!==0) return;
    blockClick=false;
    if (picker && !picker.menu.contains(e.target) && !picker.button.contains(e.target)) closePicker();
-   const el=e.target.closest('.tab,.hero,#profileBtn,.sheet-head,.choice-trigger,.choice-list,.course summary,.calendar-head,.mark-head,.calendar,.status-actions,.day-list');
+   const el=e.target.closest('#dayRail,#schedule,#themeBtn,.history-row,.recent-row,.tab,.hero,#profileBtn,.sheet-head,.choice-trigger,.choice-list,.course summary,.calendar-head,.mark-head,.calendar,.status-actions,.day-list');
    if (!el || e.target.closest('#closeProfileBtn,.cancel-class-btn,.undo-row-btn,#undoLastBtn')) return;
+   if (el===scheduleBox && dayRail.hidden) return;
    if (el.matches('.choice-list') && el.scrollHeight>el.clientHeight) return;
    if (el.matches('.status-actions') && !e.target.closest('.status-btn:enabled')) return;
    state={el,origin:e.target,id:e.pointerId,x:e.clientX,y:e.clientY};
@@ -2590,7 +2680,7 @@ function bindGestures() {
    const p=sample(e);
    if (!s.action) {
      if (Math.hypot(p.dx,p.dy)<5) return;
-     if (s.el.matches('.hero,.calendar-head,.mark-head,.calendar,.day-list,.course summary,.status-actions') && Math.abs(p.dy)>Math.abs(p.dx)) {
+     if (s.el.matches('#dayRail,#schedule,#themeBtn,.history-row,.recent-row,.hero,.calendar-head,.mark-head,.calendar,.day-list,.course summary,.status-actions') && Math.abs(p.dy)>Math.abs(p.dx)) {
        s.rejected=true;
        return;
      }
@@ -2617,6 +2707,9 @@ function bindGestures() {
  for (const type of ['blur','resize']) window.addEventListener(type,()=>{end();closePicker()});
 }
 function beginGesture(s) {
+ if (s.el===dayRail || s.el===scheduleBox) return dragWeek(s.el===dayRail);
+ if (s.el.matches('#themeBtn')) return dragTheme();
+ if (s.el.matches('.history-row,.recent-row')) return dragRecord(s.el);
  if (s.el.matches('.tab')) return dragTabs();
  if (s.el.matches('.calendar-head')) return dragPage(s.el.parentElement.querySelector('.calendar'));
  if (s.el.matches('.mark-head')) return dragPage(document.getElementById('dayList'));
@@ -3026,6 +3119,142 @@ function dragMark(s) {
    }
  };
 }
+// The chart and readout use the very same sequence of attended classes.
+const trendSeek=document.getElementById('trendSeek');
+const trendHint=document.querySelector('.trend-hint');
+const trendGuide=document.querySelector('.trend-guide');
+function hidePoint() {
+ trendGuide.hidden=trendHint.hidden=true;
+}
+function setTrendPoints(points,rows) {
+ hidePoint();
+ trendSeek.hidden=!rows.length;
+ trendSeek.max=Math.max(0,rows.length-1);
+ trendSeek.value=trendSeek.max;
+ trendSeek.oninput=trendSeek.onfocus=trendSeek.onpointerdown=null;
+ trendSeek.removeAttribute('aria-valuetext');
+ if (!rows.length) return;
+ function inspectPoint() {
+   const i=trendSeek.valueAsNumber, point=points[i], row=rows[i];
+   const date=new Date(row.date+'T00:00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
+   const name=subjectById(row.subject)?.name || row.subject;
+   const rate=(100*point.count/(i+1)).toFixed(1)+'%';
+   const record=point.count+' of '+(i+1)+' attended';
+   trendSeek.setAttribute('aria-valuetext',[date,name,rate,record].join(', '));
+   trendHint.querySelector('strong').textContent=rate;
+   trendHint.querySelector('span').textContent=name;
+   trendHint.querySelector('time').textContent=date;
+   trendHint.querySelector('small').textContent=record;
+   const wrap=trendSeek.parentElement;
+   wrap.style.setProperty('--point',point.x+'px');
+   wrap.style.setProperty('--level',point.y-16+'px');
+   wrap.style.setProperty('--hint-y',point.y>105 ? point.y-96+'px' : point.y+14+'px');
+   trendGuide.hidden=trendHint.hidden=false;
+ }
+ trendSeek.oninput=trendSeek.onfocus=trendSeek.onpointerdown=inspectPoint;
+}
+trendSeek.addEventListener('blur',hidePoint);
+trendSeek.addEventListener('keydown',e=>{ if (e.key==='Escape') hidePoint(); });
+
+// Keep the complete week as the default, and list only days with classes.
+const dayRail=document.getElementById('dayRail');
+const scheduleBox=document.getElementById('schedule');
+function renderDayRail() {
+ const days=['All',...Object.keys(timetable)];
+ const previous=dayRail.dataset.semester===activeSemester ? dayRail.dataset.day : 'All';
+ dayRail.dataset.semester=activeSemester;
+ dayRail.replaceChildren();
+ dayRail.hidden=days.length<=2;
+ dayRail.style.setProperty('--count',days.length);
+ const light=document.createElement('span');
+ light.className='day-light';
+ dayRail.append(light);
+ days.forEach((day,i)=>{
+   const btn=document.createElement('button');
+   btn.type='button';
+   btn.textContent=day.slice(0,days.length>6 && i ? 2 : 3);
+   btn.setAttribute('aria-label',i?day:'All days');
+   btn.dataset.day=day;
+   btn.addEventListener('click',()=>selectWeekday(i));
+   dayRail.append(btn);
+ });
+ selectWeekday(Math.max(0,days.indexOf(previous)),false);
+}
+function previewDay(i) {
+ dayRail.style.setProperty('--pos',reducedMotion.matches ? Math.round(i) : i);
+ [...dayRail.querySelectorAll('button')].forEach((btn,n)=>btn.classList.toggle('day-focus',n===Math.round(i)));
+}
+function selectWeekday(i,animate=true) {
+ const buttons=[...dayRail.querySelectorAll('button')];
+ const prev=buttons.findIndex(b=>b.getAttribute('aria-pressed')==='true');
+ dayRail.dataset.day=buttons[i].dataset.day;
+ buttons.forEach((btn,n)=>btn.setAttribute('aria-pressed',String(i===n)));
+ previewDay(i);
+ scheduleBox.classList.toggle('single',i!==0);
+ [...scheduleBox.querySelectorAll('.day')].forEach((day,n)=>day.hidden=i!==0 && n!==i-1);
+ if (animate && prev!==i) playMotion(scheduleBox,[{translate:(prev<i?24:-24)+'px 0',opacity:.45},{translate:'0 0',opacity:1}],320);
+}
+function dragWeek(onRail) {
+ const box=dayRail.getBoundingClientRect();
+ const items=[...dayRail.querySelectorAll('button')];
+ const start=items.findIndex(b=>b.getAttribute('aria-pressed')==='true');
+ const last=items.length-1;
+ const pos=p=>clamp(onRail ? (p.x-box.left-5)*items.length/(box.width-10)-.5 : start-p.dx/110,0,last);
+ dayRail.classList.add('tracking');
+ return {
+   move(p) {
+     previewDay(onRail?pos(p):clamp(pos(p),start-1,start+1));
+     if (!onRail && !reducedMotion.matches) scheduleBox.style.translate=38*Math.tanh(p.dx/75)+'px 0';
+   },
+   finish(p) {
+     dayRail.classList.remove('tracking');
+     const from=scheduleBox.style.translate;
+     scheduleBox.style.translate='';
+     let index=start;
+     if (p && onRail && Math.abs(p.y-box.top-box.height/2)<72) index=Math.round(pos(p));
+     if (p && !onRail && Math.abs(p.dx)>55) index=clamp(start-Math.sign(p.dx),0,last);
+     if (from && index===start) playMotion(scheduleBox,[{translate:from},{translate:'0 0'}]);
+     selectWeekday(index);
+   }
+ };
+}
+
+function dragTheme() {
+ const track=document.querySelector('.theme-track');
+ const dark=data.theme==='dark';
+ track.classList.add('tracking');
+ return {
+   move({dx}) {
+     const amount=clamp((dark?1:0)+dx/26,0,1);
+     track.style.setProperty('--shift',20*(reducedMotion.matches?Math.round(amount):amount)+'px');
+     track.style.setProperty('--tint',15+amount*70+'%');
+   },
+   finish(p) {
+     track.classList.remove('tracking');
+     track.style.removeProperty('--shift');
+     track.style.removeProperty('--tint');
+     if (p && Math.abs(p.dy)<32 && Math.abs(p.dx)>13 && (p.dx>0)!==dark) toggleDark();
+   }
+ };
+}
+function dragRecord(row) {
+ const ready=p=>p.dx>=56 && Math.abs(p.dy)<42;
+ return {
+   move(p) {
+     row.classList.toggle('ready',ready(p));
+     const x=reducedMotion.matches ? (ready(p)?52:0) : 68*Math.tanh(Math.max(0,p.dx)/56);
+     row.style.translate=x+'px 0';
+   },
+   finish(p) {
+     row.classList.remove('ready');
+     const from=row.style.translate;
+     row.style.translate='';
+     if (p && ready(p) && row.isConnected) row.click();
+     else if (from) playMotion(row,[{translate:from},{translate:'0 0'}]);
+   }
+ };
+}
+
 addPicker(subjectSort);
 bindGestures();
 
