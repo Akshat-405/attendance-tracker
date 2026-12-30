@@ -176,7 +176,40 @@ button:active:not(:disabled),summary:active{transform:scale(.965);transition-dur
  transform:translateX(calc(var(--index) * 100%));transition:transform .43s cubic-bezier(.25,.92,.26,1.08);
 }
 .dark .lens{background:linear-gradient(150deg,#4b527a90,#303858bb);border-color:#b2dbff38;box-shadow:inset 0 1px 2px #e5fdff50,inset 0 -1px 3px #8ac5ff38,0 3px 9px #050e1766}
-.tabs:not(:has(.active)) .lens{opacity:0}
+.tabs:not(.dragging):not(:has(.active)) .lens{opacity:0}
+/* Only the navigation strip owns the gesture. Keep page scrolling and pinch zoom native. */
+.tabs{
+ touch-action:pinch-zoom;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
+ transition:transform .48s cubic-bezier(.22,1.58,.36,1);
+}
+.tab .ico{transition:scale .32s var(--ease),translate .32s var(--ease),stroke-width .18s}
+.lens::after{
+ content:"";position:absolute;inset:0;border-radius:inherit;opacity:0;
+ background:linear-gradient(155deg,#fff6,transparent 40%,#879aff1c 78%,#fff3);
+ box-shadow:inset 0 0 0 1px #ffffff55,0 6px 14px #3449a32b;
+ transition:opacity .18s;
+}
+.dark .lens::after{background:linear-gradient(155deg,#e6ebff3b,transparent 44%,#869cff35)}
+.tabs.dragging,.dragging .tab{cursor:grabbing}
+.tabs.dragging .tab{color:var(--muted);font-weight:550;transform:none;transition:color .09s}
+.tabs.dragging .tab.aim{color:var(--accent);font-weight:650}
+.tabs.dragging .lens{
+ opacity:1;transition:none;
+ transform:translateX(calc(var(--position) * 100%)) scale(var(--stretch),1.06);
+}
+.tabs.dragging .lens::after{opacity:1}
+.tabs.dragging.away .lens{opacity:0}
+@media (prefers-reduced-motion:no-preference){
+ .tabs.dragging{
+   transform:translate3d(var(--pull-x),var(--pull-y),0);
+   transition:transform 55ms linear;
+ }
+ .dragging .tab.aim .ico{translate:0 -1.5px;scale:1.16;stroke-width:2.2;transition-duration:.13s}
+}
+@media (prefers-reduced-motion:reduce){
+ .tabs.dragging .lens{transform:translateX(calc(var(--nearest) * 100%))}
+}
+
 .view-head{margin:22px 0 18px}
 #greeting{font-size:clamp(25px,2.4vw,33px);font-weight:580;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:-.05em}
 .select-shell,.sort{display:flex;align-items:center;position:relative;min-width:0;border-radius:40px}
@@ -1250,6 +1283,96 @@ function stepDate(delta) {
 
 const tabs = [...document.querySelectorAll('.tab')];
 tabs.forEach(tab=>tab.addEventListener('click',()=>showTab(tab.getAttribute('aria-controls'))));
+
+// Move only the glass and icons during a drag. The open page and its scroll
+// position stay intact until the user releases over a destination.
+function enableTabDrag(dock) {
+ const lens = dock.querySelector('.lens');
+ let drag = null;
+ let suppressClick = false;
+
+ function track(event) {
+   const {clientX:x,clientY:y} = event;
+   if (!drag.moved && Math.hypot(x-drag.x,y-drag.y)<5) return;
+   drag.moved = true;
+   const {bounds,width,first} = drag;
+   const midX = bounds.left + bounds.width/2;
+   const midY = bounds.top + bounds.height/2;
+   // Resist the pull at the screen edges. Measure against the original bounds
+   // so the moving bar never shifts the hit areas underneath the pointer.
+   const pullX = drag.limit * Math.tanh((x-midX)/(bounds.width*.38));
+   const pullY = (y<midY ? 24 : 9) * Math.tanh((y-midY)/88);
+   const position = Math.max(0,Math.min(tabs.length-1,(x-first)/width));
+   const nearest = Math.round(position);
+   const away = Math.abs(y-midY)>bounds.height*1.7 || Math.abs(x-midX)>bounds.width/2+width;
+   const target = away ? null : tabs[nearest];
+   if (target !== drag.target) {
+     drag.target?.classList.remove('aim');
+     target?.classList.add('aim');
+     drag.target = target;
+   }
+   dock.classList.add('dragging');
+   dock.classList.toggle('away',away);
+   dock.style.setProperty('--pull-x',pullX+'px');
+   dock.style.setProperty('--pull-y',pullY+'px');
+   lens.style.setProperty('--position',position);
+   lens.style.setProperty('--nearest',nearest);
+   lens.style.setProperty('--stretch',1.035 + .18*Math.abs(position-nearest));
+ }
+
+ function finish(commit) {
+   if (!drag) return;
+   const {moved,id,start,touch} = drag;
+   // Chrome may omit the first native click after a fast swipe. Handle
+   // touch taps on release too, while leaving normal mouse clicks native.
+   const target = moved ? drag.target : (touch ? start : null);
+   drag = null;
+   suppressClick = touch || moved || !commit;
+   if (start.hasPointerCapture(id)) start.releasePointerCapture(id);
+   dock.classList.remove('dragging','away');
+   target?.classList.remove('aim');
+   if (commit && target && (!moved || !target.classList.contains('active'))) {
+     showTab(target.getAttribute('aria-controls'));
+     if (document.activeElement === start) target.focus({preventScroll:true});
+   }
+ }
+
+ dock.addEventListener('pointerdown',event=>{
+   if (!event.isPrimary || event.button!==0 || drag) return;
+   suppressClick = false;
+   const start = event.target.closest('.tab');
+   if (!start) return;
+   const bounds = dock.getBoundingClientRect();
+   const width = parseFloat(getComputedStyle(lens).width);
+   const left = bounds.left + (bounds.width - width*tabs.length)/2;
+   const limit = Math.max(0,Math.min(15,bounds.left-2,innerWidth-bounds.right-2));
+   start.setPointerCapture(event.pointerId);
+   drag = {start,id:event.pointerId,touch:event.pointerType==='touch',x:event.clientX,y:event.clientY,
+           bounds,width,first:left+width/2,limit};
+ });
+ dock.addEventListener('pointermove',event=>{
+   if (event.pointerId===drag?.id) track(event);
+ });
+ dock.addEventListener('pointerup',event=>{
+   if (event.pointerId!==drag?.id) return;
+   track(event);
+   finish(true);
+ });
+ for (const type of ['lostpointercapture','pointercancel']) {
+   dock.addEventListener(type,event=>{ if (event.pointerId===drag?.id) finish(false); });
+ }
+ window.addEventListener('blur',()=>finish(false));
+ window.addEventListener('resize',()=>finish(false));
+ // Browsers can send a click to the original button after pointer capture.
+ // Preserve assistive clicks and keyboard activation.
+ dock.addEventListener('click',event=>{
+   if (!suppressClick || !event.detail) return;
+   event.preventDefault();
+   event.stopPropagation();
+ },true);
+}
+enableTabDrag(document.querySelector('.tabs'));
+
 function showTab(id) {
  const index = tabs.findIndex(tab=>tab.getAttribute('aria-controls')===id);
  if (index<0 && id!=='semesterSettings') return;
