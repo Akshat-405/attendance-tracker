@@ -180,7 +180,7 @@ button:active:not(:disabled),summary:active{transform:scale(.965);transition-dur
 /* Only the navigation strip owns the gesture. Keep page scrolling and pinch zoom native. */
 .tabs{
  touch-action:pinch-zoom;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
- transition:transform .48s cubic-bezier(.22,1.58,.36,1);
+ transition:transform .5s cubic-bezier(.18,1.38,.32,1);
 }
 .tab .ico{transition:scale .32s var(--ease),translate .32s var(--ease),stroke-width .18s}
 .lens::after{
@@ -202,7 +202,7 @@ button:active:not(:disabled),summary:active{transform:scale(.965);transition-dur
 @media (prefers-reduced-motion:no-preference){
  .tabs.dragging{
    transform:translate3d(var(--pull-x),var(--pull-y),0);
-   transition:transform 55ms linear;
+   transition:none;
  }
  .dragging .tab.aim .ico{translate:0 -1.5px;scale:1.16;stroke-width:2.2;transition-duration:.13s}
 }
@@ -384,11 +384,11 @@ i.present{background:var(--present)}i.absent{background:#fa6376}i.holiday{backgr
 .holiday-title span+span{margin-left:8px}
 .holiday-detail{margin-top:6px;font-size:13px}
 .section-head,.actions-inline,.settings-overview,.settings-heading{flex-wrap:wrap}
-#dayList h3{margin:24px 0 12px}
+.day-list h3{margin:24px 0 12px}
 .mark-head,.date-steps{display:flex;align-items:center;gap:16px}
 .date-steps{gap:7px}
 .date-steps .ico{width:17px}
-#dayList .class{display:grid;grid-template-columns:170px minmax(0,1fr) auto;align-items:center;gap:14px;padding:18px 0;border-top:1px solid var(--line)}
+.day-list .class{display:grid;grid-template-columns:170px minmax(0,1fr) auto;align-items:center;gap:14px;padding:18px 0;border-top:1px solid var(--line)}
 .time,.type,.cancel-class-btn{font-size:12px;color:var(--muted)}
 .subject{font-size:15px;font-weight:600}
 .mini-progress{margin-top:9px;height:4px;max-width:260px}
@@ -507,8 +507,8 @@ footer{max-width:640px;text-align:center;margin:26px auto 0;color:var(--muted);f
  #summary.active,#history.active{gap:16px;grid-template-columns:minmax(0,1.5fr) minmax(339px,1fr)}
  .legend{gap:7px 10px;font-size:10px}
  .course summary{gap:8px 11px}
- #dayList .class{grid-template-columns:minmax(140px,1fr) minmax(0,2fr)}
- #dayList .controls{grid-column:1/-1}
+ .day-list .class{grid-template-columns:minmax(140px,1fr) minmax(0,2fr)}
+ .day-list .controls{grid-column:1/-1}
 }
 @media(max-width:960px){
  .tab{flex-direction:column;font-size:11px;gap:3px;min-height:48px}
@@ -548,7 +548,7 @@ footer{max-width:640px;text-align:center;margin:26px auto 0;color:var(--muted);f
  .brand h1 span{display:inline}
  #summary.active,#history.active{grid-template-columns:minmax(0,1fr)}
  .primary-column,aside{gap:16px}
- #dayList .class{display:block}
+ .day-list .class{display:block}
  .subject{margin:6px 0 12px}
  .controls{gap:6px}
  .calendar button{min-height:44px}
@@ -605,8 +605,8 @@ footer{max-width:640px;text-align:center;margin:26px auto 0;color:var(--muted);f
  #datePicker{flex:1;text-align:center}
  #markAllPresentBtn{width:100%}
  #markAllPresentBtn:disabled{display:none}
- #dayList h3{margin:18px 0 10px}
- #dayList .class{padding:14px 0}
+ .day-list h3{margin:18px 0 10px}
+ .day-list .class{padding:14px 0}
  .attendance-status.is-none{order:-1}
  .status-actions{flex:1}
  .status-actions:empty{display:none}
@@ -670,6 +670,109 @@ footer{max-width:640px;text-align:center;margin:26px auto 0;color:var(--muted);f
 .menu-action,#accountDetails summary{width:100%;justify-content:flex-start;background:none;border:0;border-top:1px solid var(--line);border-radius:0;padding:12px 3px;font-size:14px}
 #accountDetails{margin-bottom:12px}
 #accountDetails summary{min-height:44px;cursor:pointer}
+
+/* Sliding controls share a glass surface and the same settling curve. */
+:root{--settle:cubic-bezier(.18,1.27,.32,1)}
+#profileBtn,.sheet-head,.choice-trigger,.choice-list{
+ touch-action:pinch-zoom;
+}
+.calendar-head,.mark-head,.course summary,.calendar,.day-list,.status-actions{touch-action:pan-y pinch-zoom}
+#profileBtn,.sheet-head,.choice-trigger,.choice-list,.course summary,.calendar,.day-list{
+ -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
+}
+#profileBtn,.course summary,.sheet-head,.choice-trigger,.calendar,.day-list,.status-actions{
+ -webkit-tap-highlight-color:transparent;
+}
+#profileBtn{transition:translate .4s var(--settle),scale .4s var(--settle)}
+#profileBtn.pulling{transition:none;scale:1.09}
+.profile-dialog{overscroll-behavior:contain;border-radius:28px;padding:12px 22px 22px;box-shadow:var(--shadow),0 22px 70px #090e3333}
+.profile-dialog[open]{animation:sheet-in .38s var(--settle)}
+.sheet-head{position:relative;cursor:grab;padding-top:12px;margin-bottom:4px}
+.sheet-head:active{cursor:grabbing}
+.grip{position:absolute;top:0;left:50%;width:40px;height:4px;border-radius:10px;transform:translateX(-50%);background:var(--muted);opacity:.42}
+.sheet-head:active .grip{opacity:1;background:var(--accent)}
+@keyframes sheet-in{from{opacity:.2;transform:translateY(56px) scale(.97)}}
+.profile-dialog .profile-fields{animation:enter .3s var(--ease)}
+@media(max-width:820px){
+ .profile-dialog{margin:auto auto calc(10px + env(safe-area-inset-bottom,0px));padding:12px 18px 18px;max-height:88dvh}
+ .profile-dialog[open]{animation:sheet-up .42s var(--ease)}
+ @keyframes sheet-up{from{transform:translateY(104%)}}
+}
+.choice-trigger{border-radius:28px;min-width:0;white-space:nowrap;font-weight:550;min-height:38px;color:var(--text);background:var(--fill)}
+.sort .choice-trigger{color:inherit;background:transparent;font-size:12px;border:none;padding:0 30px 0 32px}
+.choice-trigger[aria-expanded=true]{box-shadow:inset 0 0 0 1px var(--accent);color:var(--accent)}
+.target-options{flex-wrap:wrap}
+.target-options .choice-trigger{font-size:12px;gap:6px;padding:4px 10px}
+.target-options .choice-trigger::after{
+ content:"";width:6px;height:6px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;
+ transform:translateY(-2px) rotate(45deg);
+}
+.choice-list{
+ position:fixed;z-index:40;padding:6px;width:min(216px,calc(100vw - 24px));overflow:auto;
+ border:1px solid var(--rim);border-radius:23px;background:var(--dock);box-shadow:var(--shadow),0 14px 42px #10163d29;
+ backdrop-filter:blur(28px) saturate(155%);-webkit-backdrop-filter:blur(28px) saturate(155%);
+ isolation:isolate;animation:menu-in .22s var(--ease);overscroll-behavior:contain;
+}
+@keyframes menu-in{from{opacity:0;scale:.96}}
+.choice-list button{
+ justify-content:space-between;width:100%;position:relative;min-height:0;height:var(--item);font-size:14px;
+ border:none;background:transparent;border-radius:17px;padding:0 13px;font-weight:500;transition:color .14s,translate .24s var(--settle);
+}
+.choice-list button[aria-pressed=true]::after{
+ content:"";width:10px;height:5px;transform:translateY(-2px) rotate(-45deg);
+ border-left:2px solid var(--accent);border-bottom:2px solid var(--accent);
+}
+.choice-list button:focus-visible{outline-offset:-2px}
+.choice-list button.aim{color:var(--accent);translate:2px 0}
+.choice-list button:enabled:hover{background:none}
+.choice-light,.status-actions::before{
+ position:absolute;pointer-events:none;border-radius:17px;
+ background:linear-gradient(160deg,#fff6,transparent),#7987e530;
+ box-shadow:inset 0 1px 2px #fff9,inset 0 0 0 1px #93a6f438,0 3px 8px #25316914;
+}
+.dark .choice-light,.dark .status-actions::before{
+ background:linear-gradient(150deg,#b0c0fe33,#6475c138);
+ box-shadow:inset 0 1px 2px #fff4,inset 0 0 0 1px #93a6f438;
+}
+.choice-light{inset:6px 6px auto;height:var(--item);transition:transform .25s var(--settle)}
+.choice-list.tracking .choice-light{transition:none}
+.course.unfolding{overflow:clip}
+.course.unfolding summary{transform:none}
+.course.unfolding .breakdown{animation:none}
+.course .bar b{transition:left .2s var(--ease)}
+.course .bar b.preview-target{width:3px;height:10px;top:-3px;background:var(--accent);box-shadow:0 0 0 2px var(--paper)}
+.page-clip{position:relative;overflow:clip;display:flow-root;min-width:0}
+.page-clip .neighbor{position:absolute;inset:0 0 auto;pointer-events:none}
+.day-list{display:flow-root;min-height:80px}
+.status-actions{position:relative;isolation:isolate;flex-wrap:nowrap}
+.status-actions::before{
+ content:"";z-index:-1;left:0;top:0;height:100%;width:var(--width,0px);opacity:0;transform:translateX(var(--offset,0px));
+}
+.status-actions.tracking::before{opacity:1}
+.status-actions.tracking .status-btn{transform:none}
+.status-actions.tracking .aim{scale:1.04;box-shadow:inset 0 0 0 1px currentColor}
+.status-actions .status-btn{transition:scale .2s var(--settle),box-shadow .15s}
+@media(prefers-reduced-motion:reduce){
+ .choice-list button.aim,.status-actions.tracking .aim,#profileBtn.pulling{scale:1;translate:none}
+}
+.choice-list.with-stats{width:min(246px,calc(100vw - 24px))}
+.choice-list.with-stats button{font-variant-numeric:tabular-nums;font-size:13px}
+.choice-list small{font-size:11.5px;margin-left:auto;font-weight:500;letter-spacing:-.01em}
+.choice-list.with-stats button:not([aria-pressed=true]){padding-right:33px}
+.choice-list small.shortfall{color:var(--amber)}
+.choice-list button.aim small{color:inherit}
+.hero{touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none}
+@media(prefers-reduced-motion:no-preference){
+ .hero,.hero .landscape svg{transition:transform .48s var(--settle)}
+ .hero.tilting{transform:perspective(760px) rotateY(var(--tilt)) scale(.99);transition:none}
+ .hero.tilting .landscape svg{transform:translateX(var(--drift)) scale(1.08);transition:none}
+ .hero::after{content:"";position:absolute;pointer-events:none;inset:0;background:linear-gradient(112deg,transparent 30%,#b9ceff2b,transparent 70%);opacity:0;transition:opacity .23s}
+ .hero.tilting::after{opacity:1;transform:translateX(var(--glint))}
+}
+.page-clip .neighbor{opacity:.8}
+.page-clip .neighbor[aria-hidden] .controls{pointer-events:none}
+.page-clip .calendar.neighbor{border-radius:12px;background:var(--soft)}
+.course.unfolding summary .i-down{transition:none}
 
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -766,7 +869,7 @@ footer{max-width:640px;text-align:center;margin:26px auto 0;color:var(--muted);f
 
 <dialog class="profile-dialog glass" id="profileDialog" aria-labelledby="accountTitle">
   <form id="profileForm">
-    <div class="settings-heading"><h2 id="accountTitle">Account</h2><button type="button" class="round" id="closeProfileBtn" aria-label="Close student profile">×</button></div>
+    <div class="settings-heading sheet-head"><span class="grip" aria-hidden="true"></span><h2 id="accountTitle">Account</h2><button type="button" class="round" id="closeProfileBtn" aria-label="Close student profile">×</button></div>
     <p class="sub" id="profileEmail"></p>
     <div class="profile-identity"><span id="studentCollege" hidden></span><span id="studentRoll" hidden></span></div>
     <div class="account-controls"><label for="semesterSelect">Semester</label>    <div class="semester-picker">
@@ -842,10 +945,10 @@ footer{max-width:640px;text-align:center;margin:26px auto 0;color:var(--muted);f
       <div class="glass calendar-panel">
         <div class="calendar-head">
           <h2 id="summaryCalendarTitle"></h2>
-          <button class="round" aria-label="Previous month" onclick="changeSummaryMonth(-1)"><svg class="ico i-left" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button>
-          <button class="round" aria-label="Next month" onclick="changeSummaryMonth(1)"><svg class="ico i-right" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+          <button class="round" aria-label="Previous month" onclick="slidePage('summaryCalendar',-1)"><svg class="ico i-left" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button>
+          <button class="round" aria-label="Next month" onclick="slidePage('summaryCalendar',1)"><svg class="ico i-right" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
         </div>
-        <div class="calendar" id="summaryCalendar"></div>
+        <div class="page-clip"><div class="calendar" id="summaryCalendar"></div></div>
         <div class="legend"><span><i class="present"></i>Present</span><span><i class="absent"></i>Absent</span><span><i class="holiday"></i>Holiday / exam</span><span><i class="cancel"></i>Cancelled</span></div>
       </div>
       <div class="glass activity-panel">
@@ -862,14 +965,14 @@ footer{max-width:640px;text-align:center;margin:26px auto 0;color:var(--muted);f
       </div>
       <div class="actions-inline day-actions">
         <div class="date-steps">
-          <button type="button" class="round" onclick="stepDate(-1)" aria-label="Previous day"><svg class="ico i-left" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button>
+          <button type="button" class="round" onclick="slidePage('dayList',-1)" aria-label="Previous day"><svg class="ico i-left" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button>
           <input type="date" id="datePicker" aria-label="Class date">
-          <button type="button" class="round" onclick="stepDate(1)" aria-label="Next day"><svg class="ico i-right" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+          <button type="button" class="round" onclick="slidePage('dayList',1)" aria-label="Next day"><svg class="ico i-right" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
         </div>
         <button type="button" class="primary" id="markAllPresentBtn" onclick="markAllPresent()"><svg class="ico i-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12v6a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3h9M8 11l4 4 9-10"/></svg>Mark all present</button>
       </div>
     </div>
-    <div id="dayList"></div>
+    <div class="page-clip"><div class="day-list" id="dayList"></div></div>
     <div class="reset-row"><button type="button" id="resetDataBtn" class="danger" onclick="resetAttendance()">Reset semester attendance</button></div>
   </section>
   <section id="history" class="section">
@@ -881,10 +984,10 @@ footer{max-width:640px;text-align:center;margin:26px auto 0;color:var(--muted);f
     <div class="glass calendar-panel">
       <div class="calendar-head">
         <h2 id="calendarTitle"></h2>
-        <button class="round" aria-label="Previous month" onclick="changeMonth(-1)"><svg class="ico i-left" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button>
-        <button class="round" aria-label="Next month" onclick="changeMonth(1)"><svg class="ico i-right" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+        <button class="round" aria-label="Previous month" onclick="slidePage('calendar',-1)"><svg class="ico i-left" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button>
+        <button class="round" aria-label="Next month" onclick="slidePage('calendar',1)"><svg class="ico i-right" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
       </div>
-      <div class="calendar" id="calendar"></div>
+      <div class="page-clip"><div class="calendar" id="calendar"></div></div>
       <div class="legend"><span><i class="present"></i>Present</span><span><i class="absent"></i>Absent</span><span><i class="holiday"></i>Holiday / exam</span><span><i class="cancel"></i>Cancelled</span></div>
     </div>
     <div class="glass history-panel"><h2>Class history</h2><div id="historyList"></div></div>
@@ -1234,10 +1337,9 @@ function changeMonth(n) {
 }
 function renderCalendar() { paintMonth('calendar',calendarDate); }
 
-function paintMonth(id, date) {
+function paintMonth(id, date, grid=document.getElementById(id)) {
  const year = date.getFullYear(), month = date.getMonth(), today = todayISO();
- const grid = document.getElementById(id);
- document.getElementById(id+'Title').textContent = date.toLocaleDateString('en-IN',{month:'long',year:'numeric'});
+ if (grid.id) document.getElementById(id+'Title').textContent = date.toLocaleDateString('en-IN',{month:'long',year:'numeric'});
  const days = new Map();
  for (const r of Object.values(data.records)) {
    if (!days.has(r.date)) days.set(r.date,{P:0,A:0});
@@ -1284,94 +1386,6 @@ function stepDate(delta) {
 const tabs = [...document.querySelectorAll('.tab')];
 tabs.forEach(tab=>tab.addEventListener('click',()=>showTab(tab.getAttribute('aria-controls'))));
 
-// Move only the glass and icons during a drag. The open page and its scroll
-// position stay intact until the user releases over a destination.
-function enableTabDrag(dock) {
- const lens = dock.querySelector('.lens');
- let drag = null;
- let suppressClick = false;
-
- function track(event) {
-   const {clientX:x,clientY:y} = event;
-   if (!drag.moved && Math.hypot(x-drag.x,y-drag.y)<5) return;
-   drag.moved = true;
-   const {bounds,width,first} = drag;
-   const midX = bounds.left + bounds.width/2;
-   const midY = bounds.top + bounds.height/2;
-   // Resist the pull at the screen edges. Measure against the original bounds
-   // so the moving bar never shifts the hit areas underneath the pointer.
-   const pullX = drag.limit * Math.tanh((x-midX)/(bounds.width*.38));
-   const pullY = (y<midY ? 24 : 9) * Math.tanh((y-midY)/88);
-   const position = Math.max(0,Math.min(tabs.length-1,(x-first)/width));
-   const nearest = Math.round(position);
-   const away = Math.abs(y-midY)>bounds.height*1.7 || Math.abs(x-midX)>bounds.width/2+width;
-   const target = away ? null : tabs[nearest];
-   if (target !== drag.target) {
-     drag.target?.classList.remove('aim');
-     target?.classList.add('aim');
-     drag.target = target;
-   }
-   dock.classList.add('dragging');
-   dock.classList.toggle('away',away);
-   dock.style.setProperty('--pull-x',pullX+'px');
-   dock.style.setProperty('--pull-y',pullY+'px');
-   lens.style.setProperty('--position',position);
-   lens.style.setProperty('--nearest',nearest);
-   lens.style.setProperty('--stretch',1.035 + .18*Math.abs(position-nearest));
- }
-
- function finish(commit) {
-   if (!drag) return;
-   const {moved,id,start,touch} = drag;
-   // Chrome may omit the first native click after a fast swipe. Handle
-   // touch taps on release too, while leaving normal mouse clicks native.
-   const target = moved ? drag.target : (touch ? start : null);
-   drag = null;
-   suppressClick = touch || moved || !commit;
-   if (start.hasPointerCapture(id)) start.releasePointerCapture(id);
-   dock.classList.remove('dragging','away');
-   target?.classList.remove('aim');
-   if (commit && target && (!moved || !target.classList.contains('active'))) {
-     showTab(target.getAttribute('aria-controls'));
-     if (document.activeElement === start) target.focus({preventScroll:true});
-   }
- }
-
- dock.addEventListener('pointerdown',event=>{
-   if (!event.isPrimary || event.button!==0 || drag) return;
-   suppressClick = false;
-   const start = event.target.closest('.tab');
-   if (!start) return;
-   const bounds = dock.getBoundingClientRect();
-   const width = parseFloat(getComputedStyle(lens).width);
-   const left = bounds.left + (bounds.width - width*tabs.length)/2;
-   const limit = Math.max(0,Math.min(15,bounds.left-2,innerWidth-bounds.right-2));
-   start.setPointerCapture(event.pointerId);
-   drag = {start,id:event.pointerId,touch:event.pointerType==='touch',x:event.clientX,y:event.clientY,
-           bounds,width,first:left+width/2,limit};
- });
- dock.addEventListener('pointermove',event=>{
-   if (event.pointerId===drag?.id) track(event);
- });
- dock.addEventListener('pointerup',event=>{
-   if (event.pointerId!==drag?.id) return;
-   track(event);
-   finish(true);
- });
- for (const type of ['lostpointercapture','pointercancel']) {
-   dock.addEventListener(type,event=>{ if (event.pointerId===drag?.id) finish(false); });
- }
- window.addEventListener('blur',()=>finish(false));
- window.addEventListener('resize',()=>finish(false));
- // Browsers can send a click to the original button after pointer capture.
- // Preserve assistive clicks and keyboard activation.
- dock.addEventListener('click',event=>{
-   if (!suppressClick || !event.detail) return;
-   event.preventDefault();
-   event.stopPropagation();
- },true);
-}
-enableTabDrag(document.querySelector('.tabs'));
 
 function showTab(id) {
  const index = tabs.findIndex(tab=>tab.getAttribute('aria-controls')===id);
@@ -1411,10 +1425,10 @@ function toggleDark() {
 const subjectIcons = ['<svg class="ico i-chip" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v14H5ZM9 9h6v6H9ZM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3"/></svg>', '<svg class="ico i-math" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 5H5l7 7-7 7h14M19 5v3m0 8v3"/></svg>', '<svg class="ico i-screen" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14q2 0 2 2v9q0 2-2 2H5q-2 0-2-2V6q0-2 2-2ZM9 21h6m-3-4v4"/></svg>', '<svg class="ico i-code" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7-5 5 5 5M17 7l5 5-5 5M14 4l-4 16"/></svg>', '<svg class="ico i-book" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q8 3 2 5v14q5-2 10 1 5-3 10-1V5q-6-2-10 1v14"/></svg>'];
 const summaryBody = document.getElementById('summaryBody');
 const subjectSort = document.getElementById('sortSubjects');
-subjectSort.addEventListener('change', renderSummary);
+subjectSort.addEventListener('change', reorderSubjects);
 summaryBody.addEventListener('toggle',event=>{
  const row=event.target;
- if (!row.open || document.activeElement?.closest('details')!==row) return;
+ if (!row.open || row.classList.contains('unfolding') || document.activeElement?.closest('details')!==row) return;
  row.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
 },true);
 
@@ -1476,10 +1490,12 @@ function subjectRow({subject:s, c, target, index}, expanded) {
    </div>
    <p>${!c.held ? 'Mark a class to see your allowance.' : missing===null ? 'A 100% target is out of reach after an absence.' : missing ? `Attend the next ${missing} ${missing===1?'class':'classes'} to reach ${target}%.` : buffer ? `You can miss ${buffer} more ${buffer===1?'class':'classes'} and stay at or above ${target}%.` : 'Attend your next class to stay on target.'}</p>
   </div>`;
+ addPicker(row.querySelector('select'));
  return row;
 }
 
 function renderSummary() {
+ if (picker?.select.dataset.targetSubject) closePicker();
  const keepOpen = new Set([...summaryBody.querySelectorAll('details[open]')].map(row=>row.dataset.subject));
  const focusedControl = document.activeElement;
  const focused = summaryBody.contains(document.activeElement) ? document.activeElement.closest('details') : null;
@@ -1492,7 +1508,7 @@ function renderSummary() {
  summaryBody.replaceChildren(...rows.map(row=>subjectRow(row,keepOpen.has(row.subject.id))));
  if (focused) {
    const row = [...summaryBody.children].find(child=>child.dataset.subject===focused.dataset.subject);
-   row?.querySelector(focused.querySelector('select')===focusedControl ? 'select' : 'summary')?.focus({preventScroll:true});
+   row?.querySelector(focusedControl.matches('.choice-trigger') ? '.choice-trigger' : 'summary')?.focus({preventScroll:true});
  }
  document.getElementById('courseCount').textContent = subjects.length;
  renderAttention(rows);
@@ -1614,8 +1630,10 @@ function undoCancel(key) {
 }
 
 function loadDay() {
- const date = document.getElementById('datePicker').value, list = document.getElementById('dayList');
- const markAll = document.getElementById('markAllPresentBtn');
+ paintDay(document.getElementById('datePicker').value, document.getElementById('dayList'), document.getElementById('markAllPresentBtn'));
+}
+
+function paintDay(date,list,markAll={}) {
  markAll.disabled = true;
  if (!date) { list.innerHTML = '<div class="empty">Choose a date.</div>'; return; }
  const day = dayName(date), holiday = holidayFor(date);
@@ -1772,6 +1790,7 @@ document.getElementById('dayList').addEventListener('click', event => {
    applySemesterView();
    renderAll();
    void flushPending();
+   settleMark(key);
    showToast(record.status === 'P' ? 'Marked present' : 'Marked absent', record.status === 'P' ? '✓' : '×', 'Undo', () => undoMark(record));
  }
 });
@@ -2326,7 +2345,10 @@ function openProfile() {
    document.getElementById('profile' + field).value = typeof value === 'string' ? value : '';
  }
  document.getElementById('profileStatus').textContent = '';
- document.getElementById('profileDialog').showModal();
+ const sheet = document.getElementById('profileDialog');
+ sheet.showModal();
+ sheet.scrollTop = 0;
+ sheet.dataset.edited = '';
 }
 
 async function saveProfile(event) {
@@ -2369,7 +2391,7 @@ document.getElementById('togglePassword').addEventListener('click', event => {
  event.currentTarget.setAttribute('aria-label', visible ? 'Hide password' : 'Show password');
 });
 document.getElementById('profileBtn').addEventListener('click', openProfile);
-document.getElementById('closeProfileBtn').addEventListener('click', () => document.getElementById('profileDialog').close());
+document.getElementById('closeProfileBtn').addEventListener('click', dismissProfile);
 document.getElementById('profileForm').addEventListener('submit', saveProfile);
 setAuthMode(authMode);
 
@@ -2505,6 +2527,509 @@ document.getElementById('datePicker').addEventListener('change', event => {
 const scrollTop = document.getElementById('scrollTop');
 window.addEventListener('scroll', () => scrollTop.classList.toggle('show', window.scrollY > 400), {passive:true});
 scrollTop.addEventListener('click', () => window.scrollTo({top:0, behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'}));
+// Pointer capture keeps a drag attached to the original control. Coalesce moves
+// into display frames, then use the actual release point for the final choice.
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const clamp = (n,lo,hi)=>Math.min(hi,Math.max(lo,n));
+const spring = 'cubic-bezier(.18,1.27,.32,1)';
+function playMotion(el,frames,duration=290,easing=spring) {
+ if (reducedMotion.matches || !el.animate) return;
+ return el.animate(frames,{duration,easing});
+}
+function bindGestures() {
+ let state, frame, blockClick=false;
+ function sample(e) {
+   const x=e.clientX, y=e.clientY;
+   return {x,y,dx:x-state.x,dy:y-state.y};
+ }
+ function draw(time) {
+   frame=0;
+   const s=state;
+   if (!s?.action) return;
+   const dt=clamp(time-s.time,1,42);
+   s.time=time;
+   const k=reducedMotion.matches ? 1 : 1-Math.exp(-dt/14);
+   const to=s.point, point={};
+   for(const key of ['x','y','dx','dy']) point[key]=s.last[key]+(to[key]-s.last[key])*k;
+   const pending=Math.hypot(point.x-to.x,point.y-to.y)>.18;
+   s.last=pending ? point : to;
+   s.action.move(s.last);
+   if (pending) frame=requestAnimationFrame(draw);
+ }
+ function end(event) {
+   if (!state || (event && event.pointerId!==state.id)) return;
+   const s=state;
+   const point=event ? sample(event) : null;
+   state=null;
+   cancelAnimationFrame(frame);
+   frame=0;
+   if (s.el.hasPointerCapture(s.id)) s.el.releasePointerCapture(s.id);
+   if (s.action) {
+     blockClick=true;
+     s.action.finish(point);
+   } else if (s.el.matches('.tab') && event?.pointerType==='touch' && !s.rejected) {
+     // Some phones omit a tap immediately after a fast swipe.
+     blockClick=true;
+     s.el.click();
+   } else if (!event || s.rejected) blockClick=true;
+ }
+ document.addEventListener('pointerdown',e=>{
+   if (state) { end(); return; }
+   if (!e.isPrimary || e.button!==0) return;
+   blockClick=false;
+   if (picker && !picker.menu.contains(e.target) && !picker.button.contains(e.target)) closePicker();
+   const el=e.target.closest('.tab,.hero,#profileBtn,.sheet-head,.choice-trigger,.choice-list,.course summary,.calendar-head,.mark-head,.calendar,.status-actions,.day-list');
+   if (!el || e.target.closest('#closeProfileBtn,.cancel-class-btn,.undo-row-btn,#undoLastBtn')) return;
+   if (el.matches('.choice-list') && el.scrollHeight>el.clientHeight) return;
+   if (el.matches('.status-actions') && !e.target.closest('.status-btn:enabled')) return;
+   state={el,origin:e.target,id:e.pointerId,x:e.clientX,y:e.clientY};
+ },true);
+ document.addEventListener('pointermove',e=>{
+   const s=state;
+   if (!s || s.id!==e.pointerId || s.rejected) return;
+   const p=sample(e);
+   if (!s.action) {
+     if (Math.hypot(p.dx,p.dy)<5) return;
+     if (s.el.matches('.hero,.calendar-head,.mark-head,.calendar,.day-list,.course summary,.status-actions') && Math.abs(p.dy)>Math.abs(p.dx)) {
+       s.rejected=true;
+       return;
+     }
+     if (!s.el.isConnected) { end(); return; }
+     s.el.setPointerCapture(s.id);
+     s.action=beginGesture(s);
+     s.time=performance.now()-16;
+     s.last={x:s.x,y:s.y,dx:0,dy:0};
+   }
+   s.point=p;
+   if (!frame) frame=requestAnimationFrame(draw);
+ },{passive:true});
+ document.addEventListener('pointerup',end);
+ document.addEventListener('pointercancel',e=>{ if (e.pointerId===state?.id) end(); });
+ document.addEventListener('lostpointercapture',e=>{
+   if (e.pointerId===state?.id && e.target===state.el && state.action) end();
+ });
+ document.addEventListener('click',e=>{
+   if (!blockClick || !e.detail) return;
+   blockClick=false;
+   e.preventDefault();
+   e.stopImmediatePropagation();
+ },true);
+ for (const type of ['blur','resize']) window.addEventListener(type,()=>{end();closePicker()});
+}
+function beginGesture(s) {
+ if (s.el.matches('.tab')) return dragTabs();
+ if (s.el.matches('.calendar-head')) return dragPage(s.el.parentElement.querySelector('.calendar'));
+ if (s.el.matches('.mark-head')) return dragPage(document.getElementById('dayList'));
+ if (s.el.matches('.hero')) return dragReport(s.el);
+ if (s.el.matches('.sheet-head,#profileBtn')) return dragProfile(s.el);
+ if (s.el.matches('.choice-trigger,.choice-list')) return dragChoice(s.el);
+ if (s.el.matches('.status-actions')) return dragMark(s);
+ if (s.el.matches('summary')) return courseMotion(s.el.parentElement);
+ return dragPage(s.el);
+}
+
+function dragReport(card) {
+ const rect=card.getBoundingClientRect();
+ return {
+   move(p) {
+     if (reducedMotion.matches) return;
+     const progress=Math.tanh(p.dx/(rect.width*.35));
+     card.style.setProperty('--tilt',progress*5+'deg');
+     card.style.setProperty('--drift',progress*8+'px');
+     card.style.setProperty('--glint',clamp((p.x-rect.left)/rect.width-.5,-.5,.5)*100+'%');
+     card.classList.add('tilting');
+   },
+   finish() { card.classList.remove('tilting'); }
+ };
+}
+
+function dragTabs() {
+ const dock=document.querySelector('.tabs'),lens=dock.querySelector('.lens');
+ const bounds=dock.getBoundingClientRect(), width=parseFloat(getComputedStyle(lens).width);
+ const midX=bounds.left+bounds.width/2, midY=bounds.top+bounds.height/2;
+ const limit=Math.max(0,Math.min(15,bounds.left-2,innerWidth-bounds.right-2));
+ const index=x=>clamp((x-midX)/width+(tabs.length-1)/2,0,tabs.length-1);
+ const away=p=>Math.abs(p.y-midY)>bounds.height*1.7 || Math.abs(p.x-midX)>bounds.width/2+width;
+ let aim;
+ dock.classList.add('dragging');
+ return {
+   move(p) {
+     const position=index(p.x), nearest=Math.round(position);
+     const target=away(p) ? null : tabs[nearest];
+     if (target!==aim) {
+       aim?.classList.remove('aim');
+       aim=target;
+       aim?.classList.add('aim');
+     }
+     dock.classList.toggle('away',!target);
+     dock.style.setProperty('--pull-x',limit*Math.tanh(p.dx/155)+'px');
+     dock.style.setProperty('--pull-y',(p.dy<0?24:9)*Math.tanh(p.dy/92)+'px');
+     lens.style.setProperty('--position',position);
+     lens.style.setProperty('--nearest',nearest);
+     lens.style.setProperty('--stretch',1.035+.085*Math.sin(Math.PI*position)**2);
+   },
+   finish(p) {
+     dock.classList.remove('dragging','away');
+     aim?.classList.remove('aim');
+     if (!p || away(p)) return;
+     const tab=tabs[Math.round(index(p.x))];
+     if (!tab.classList.contains('active')) showTab(tab.getAttribute('aria-controls'));
+     if (dock.contains(document.activeElement)) tab.focus({preventScroll:true});
+   }
+ };
+}
+
+// The header is the drag handle. Form fields and actions stay ordinary controls.
+const profileSheet=document.getElementById('profileDialog');
+profileSheet.addEventListener('input',e=>{
+ if (e.target.closest('.profile-fields')) profileSheet.dataset.edited='yes';
+});
+function dismissProfile() {
+ const distance=matchMedia('(max-width:820px)').matches ? profileSheet.offsetHeight+65 : 120+Math.max(0,profileSheet.getBoundingClientRect().top-(innerHeight-profileSheet.offsetHeight)/2);
+ const anim=playMotion(profileSheet,[{translate:getComputedStyle(profileSheet).translate,opacity:1},
+   {translate:'0 '+distance+'px',opacity:0}],210,'ease-in');
+ const close=()=>{ profileSheet.style.translate=''; profileSheet.close(); };
+ if (anim) anim.onfinish=close;
+ else close();
+}
+function dragProfile(el) {
+ const opening=el.id==='profileBtn';
+ const panel=opening ? el : profileSheet;
+ el.classList.add('pulling');
+ return {
+   move({dx,dy}) {
+     if (reducedMotion.matches) return;
+     const y=opening ? 22*Math.tanh(dy/48) : dy>0 ? dy*.86 : 16*Math.tanh(dy/55);
+     panel.style.translate=8*Math.tanh(dx/65)+'px '+y+'px';
+   },
+   finish(p) {
+     el.classList.remove('pulling');
+     if (!opening && p?.dy>78 && !profileSheet.dataset.edited) return dismissProfile();
+     const from=panel.style.translate;
+     panel.style.translate='';
+     if (opening && p?.dy>32 && Math.abs(p.dx)<90) openProfile();
+     if (from && !opening) playMotion(panel,[{translate:from},{translate:'0 0'}],360);
+   }
+ };
+}
+
+// Use the existing select options and change handlers for both pickers.
+let picker=null;
+function addPicker(select) {
+ const button=document.createElement('button');
+ button.type='button';
+ button.className='choice-trigger';
+ button.setAttribute('aria-expanded','false');
+ const refresh=()=>{
+   button.textContent=select.selectedOptions[0].textContent;
+   button.setAttribute('aria-label',select.getAttribute('aria-label')+', '+button.textContent);
+ };
+ refresh();
+ select.addEventListener('change',refresh);
+ select.hidden=true;
+ select.after(button);
+ button.addEventListener('click',e=>picker?.button===button ? closePicker() : openPicker(button,e.detail===0));
+ button.addEventListener('keydown',e=>{
+   if (!['ArrowDown','ArrowUp'].includes(e.key)) return;
+   e.preventDefault();
+   openPicker(button,true);
+ });
+}
+function closePicker(focus=false) {
+ if (!picker) return;
+ const {menu,button,marker}=picker;
+ picker=null;
+ menu.remove();
+ button.setAttribute('aria-expanded','false');
+ if (marker) {
+   marker.classList.remove('preview-target');
+   marker.style.left=marker.dataset.original;
+ }
+ if (focus) button.focus({preventScroll:true});
+}
+function openPicker(button,keyboard=false) {
+ closePicker();
+ const select=button.previousElementSibling;
+ const rect=button.getBoundingClientRect();
+ const menu=document.createElement('div');
+ menu.className='choice-list';
+ menu.setAttribute('role','group');
+ menu.setAttribute('aria-label',select.getAttribute('aria-label'));
+ const light=document.createElement('span');
+ light.className='choice-light';
+ menu.append(light);
+ const subject=subjectById(select.dataset.targetSubject);
+ const counts=subject && recordCount(subject.id);
+ if (counts?.held) menu.classList.add('with-stats');
+ const options=[...select.options].map((opt,i)=>{
+   const item=document.createElement('button');
+   item.type='button';
+   item.textContent=opt.textContent==='Sort' ? 'Default order' : opt.textContent;
+   if (counts?.held) {
+     const goal=Number(opt.value || subject.target);
+     const need=needAttend(counts.held,counts.present,goal);
+     const hint=document.createElement('small');
+     hint.textContent=need===null ? 'Out of reach' : need ? 'Attend '+need : 'Can miss '+canMiss(counts.held,counts.present,goal);
+     if (need) hint.className='shortfall';
+     item.append(hint);
+   }
+   item.setAttribute('aria-pressed',String(opt.selected));
+   item.addEventListener('click',()=>choose(i));
+   item.addEventListener('focus',()=>aimChoice(i));
+   item.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'&& !e.buttons) aimChoice(i)});
+   menu.append(item);
+   return item;
+ });
+ const above=rect.top-20, below=innerHeight-rect.bottom-20;
+ const up=below<options.length*38+14 && above>below;
+ const space=up?above:below;
+ const height=clamp(Math.floor((space-14)/options.length),32,44);
+ menu.style.setProperty('--item',height+'px');
+ menu.style.maxHeight=Math.max(80,space)+'px';
+ menu.style.right=Math.max(12,innerWidth-rect.right)+'px';
+ menu.style[up?'bottom':'top']=(up?innerHeight-rect.top:rect.bottom)+8+'px';
+ menu.style.transformOrigin=up?'bottom right':'top right';
+ document.body.append(menu);
+ if (menu.scrollHeight>menu.clientHeight) menu.style.touchAction='pan-y pinch-zoom';
+ const marker=button.closest('.course')?.querySelector('.bar b');
+ if (marker) marker.dataset.original=marker.style.left;
+ picker={select,button,menu,options,light,height,marker,top:rect.top};
+ button.setAttribute('aria-expanded','true');
+ aimChoice(select.selectedIndex);
+ if (menu.scrollHeight>menu.clientHeight) menu.scrollTop=height*select.selectedIndex-(menu.clientHeight-height)/2;
+ if (keyboard) options[select.selectedIndex].focus({preventScroll:true});
+}
+function aimChoice(position) {
+ const {options,light,height,marker,select}=picker;
+ const i=Math.round(position);
+ options.forEach((option,j)=>option.classList.toggle('aim',j===i));
+ light.style.transform='translateY('+height*(reducedMotion.matches ? i : position)+'px)';
+ if (marker) {
+   marker.classList.add('preview-target');
+   marker.style.left=select.options[i].value ? select.options[i].value+'%' : subjectById(select.dataset.targetSubject).target+'%';
+ }
+}
+function choose(i) {
+ if (!picker) return;
+ const {select}=picker;
+ closePicker(true);
+ if (!select.isConnected || i===select.selectedIndex) return;
+ select.selectedIndex=i;
+ select.dispatchEvent(new Event('change',{bubbles:true}));
+}
+function dragChoice(el) {
+ if (el!==picker?.menu && el!==picker?.button) openPicker(el);
+ const current=picker;
+ const {menu,options,height}=current;
+ menu.classList.add('tracking');
+ const at=p=>{
+   const x=p.x-menu.offsetLeft, y=p.y-menu.offsetTop;
+   if (x<0 || x>menu.offsetWidth || y<0 || y>menu.offsetHeight) return -1;
+   return clamp((y+menu.scrollTop-7)/height-.5,0,options.length-1);
+ };
+ return {
+   move(p) {
+     if (picker!==current) return;
+     const pos=at(p);
+     if (pos>=0) aimChoice(pos);
+     else aimChoice(current.select.selectedIndex);
+   },
+   finish(p) {
+     if (picker!==current) return;
+     const pos=p ? at(p) : -1;
+     if (pos<0) closePicker();
+     else choose(Math.round(pos));
+   }
+ };
+}
+document.addEventListener('keydown',e=>{
+ if (!picker) return;
+ const {menu,options}=picker;
+ if (e.key==='Escape') { e.preventDefault();closePicker(true);return; }
+ if (e.key==='Tab') { closePicker(true);return; }
+ if (!menu.contains(e.target)) return;
+ const index=options.indexOf(e.target);
+ const keys={ArrowDown:(index+1)%options.length,ArrowUp:(index+options.length-1)%options.length,Home:0,End:options.length-1};
+ if (Object.hasOwn(keys,e.key)) { e.preventDefault();options[keys[e.key]].focus(); }
+});
+document.addEventListener('scroll',e=>{
+ if (picker && e.target!==picker.menu && Math.abs(picker.button.getBoundingClientRect().top-picker.top)>1) closePicker();
+},true);
+function reorderSubjects() {
+ const before=new Map([...summaryBody.children].map(row=>[row.dataset.subject,row.getBoundingClientRect().top]));
+ renderSummary();
+ for (const row of summaryBody.children) {
+   const dy=before.get(row.dataset.subject)-row.getBoundingClientRect().top;
+   if (dy) playMotion(row,[{translate:'0 '+dy+'px',opacity:.58},{translate:'0 0',opacity:1}],360,'ease-out');
+ }
+}
+
+// The same expansion is available by tapping or swiping the subject row.
+function courseMotion(row) {
+ const header=row.querySelector('summary'),panel=row.querySelector('.breakdown');
+ const icon=header.querySelector('.subject-icon'), arrow=header.querySelector('.i-down');
+ const initial=row.open;
+ const start=row.getBoundingClientRect().height;
+ row.getAnimations().forEach(a=>a.cancel());
+ row.classList.add('unfolding');
+ row.open=true;
+ row.style.height='';
+ const full=row.getBoundingClientRect().height;
+ const closed=full-panel.offsetHeight-parseFloat(getComputedStyle(panel).marginBottom);
+ let current=start;
+ return {
+   move({dx}) {
+     const progress=clamp((initial?1:0)+dx/105,0,1);
+     current=closed+(full-closed)*progress;
+     if (reducedMotion.matches) return;
+     row.style.height=current+'px';
+     icon.style.translate=6*Math.tanh(dx/46)+'px 0';
+     arrow.style.transform='rotate('+(-180*progress)+'deg)';
+     panel.style.opacity=progress;
+   },
+   finish(p) {
+     const open=p && Math.abs(p.dx)>32 ? p.dx>0 : initial;
+     const end=open?full:closed;
+     const clear=()=>{
+       row.open=open;
+       row.style.height='';
+       row.classList.remove('unfolding');
+       if (open && !initial && header===document.activeElement) {
+         row.scrollIntoView({block:'nearest',behavior:reducedMotion.matches?'instant':'smooth'});
+       }
+     };
+     if (icon.style.translate) playMotion(icon,[{translate:icon.style.translate},{translate:'0 0'}]);
+     icon.style.translate='';
+     arrow.style.transform='';
+     panel.style.opacity='';
+     if (Math.abs(current-end)<1 || reducedMotion.matches) return clear();
+     const animation=playMotion(row,[{height:current+'px'},{height:end+'px'}],270,'cubic-bezier(.2,.78,.18,1)');
+     if (animation) animation.onfinish=clear;
+     else clear();
+   }
+ };
+}
+
+summaryBody.addEventListener('click',e=>{
+ const summary=e.target.closest('summary');
+ if (!summary) return;
+ e.preventDefault();
+ const row=summary.parentElement;
+ const dx=row.open ? -100 : 100;
+ courseMotion(row).finish({dx});
+});
+
+// Draw the neighboring month or day only when it enters view. A preview
+// is inert and does not change the date used by the attendance handlers.
+function dragPage(page) {
+ const id=page.id, day=id==='dayList', summary=id==='summaryCalendar';
+ const base=day ? document.getElementById('datePicker').value : (summary ? summaryCalendarDate : calendarDate);
+ const width=page.offsetWidth+20, clip=page.parentElement;
+ clip.querySelectorAll('.neighbor').forEach(el=>el.remove());
+ page.getAnimations().forEach(a=>a.cancel());
+ clip.getAnimations().forEach(a=>a.cancel());
+ const neighbor=document.createElement('div');
+ neighbor.className=page.className+' neighbor';
+ neighbor.inert=true;
+ neighbor.setAttribute('aria-hidden','true');
+ let direction=0, offset=0;
+ function shift(n) {
+   if (day) stepDate(n);
+   else if (summary) changeSummaryMonth(n);
+   else changeMonth(n);
+ }
+ function preview(n) {
+   if (n===direction) return;
+   direction=n;
+   if (day) {
+     const date=new Date((base||todayISO())+'T00:00:00Z');
+     date.setUTCDate(date.getUTCDate()+n);
+     paintDay(date.toISOString().slice(0,10),neighbor);
+   } else paintMonth(id,new Date(base.getFullYear(),base.getMonth()+n,1),neighbor);
+   clip.append(neighbor);
+ }
+ const x=px=>px+'px 0';
+ const slide=(el,from,to)=>playMotion(el,[{translate:x(from)},{translate:x(to)}],280,'cubic-bezier(.2,.8,.2,1)');
+ return {
+   move({dx}) {
+     if (!dx || reducedMotion.matches) return;
+     preview(dx<0?1:-1);
+     offset=clamp(dx,-width,width);
+     page.style.translate=x(offset);
+     neighbor.style.translate=x(offset+direction*width);
+   },
+   finish(p) {
+     const n=p && Math.abs(p.dx)>Math.min(width*.19,64) ? (p.dx<0?1:-1) : 0;
+     const oldHeight=clip.offsetHeight;
+     page.style.translate='';
+     if (n) {
+       neighbor.replaceChildren(...Array.from(page.children,node=>node.cloneNode(true)));
+       clip.append(neighbor);
+       shift(n);
+     }
+     if (reducedMotion.matches || !neighbor.isConnected) { neighbor.remove();return; }
+     const out=n || direction;
+     const start=n && n!==direction ? 0 : offset;
+     const from=start+(n ? out*width : 0);
+     slide(page,from,0);
+     const anim=slide(neighbor,start+(n ? 0 : out*width),n ? -out*width : out*width);
+     if (!day && n) playMotion(document.getElementById(id+'Title'),[{opacity:.35,translate:(n*12)+'px 0'},{opacity:1,translate:'0 0'}]);
+     const height=clip.offsetHeight;
+     if (height!==oldHeight) playMotion(clip,[{height:oldHeight+'px'},{height:height+'px'}],280,'ease-out');
+     if (anim) anim.onfinish=()=>neighbor.remove();
+     else neighbor.remove();
+   }
+ };
+}
+function settleMark(key) {
+ const list=document.getElementById("dayList");
+ const row=[...list.children].find(item=>item.dataset.attendanceKey===key);
+ const active=row?.querySelector(".status-btn.active");
+ if (active) playMotion(active,[{opacity:.6,scale:".94"},{opacity:1,scale:"1"}],320);
+}
+
+function slidePage(id,n) {
+ dragPage(document.getElementById(id)).finish({dx:-n*100});
+}
+
+// A status drag must cross into the other enabled button and end inside it.
+// Use the existing click path so locking, undo and cloud sync remain identical.
+function dragMark(s) {
+ const group=s.el, start=s.origin.closest('.status-btn');
+ const buttons=[...group.querySelectorAll('button:enabled')];
+ const rects=buttons.map(btn=>btn.getBoundingClientRect());
+ const outer=group.getBoundingClientRect();
+ const hit=p=>buttons[rects.findIndex(r=>p.x>=r.left && p.x<=r.right && p.y>=r.top && p.y<=r.bottom)];
+ let aim;
+ return {
+   move(p) {
+     const next=hit(p);
+     if (aim!==next) {
+       aim?.classList.remove('aim');
+       aim=next;
+       aim?.classList.add('aim');
+     }
+     const left=rects[0],right=rects[1];
+     const t=clamp((p.x-left.left-left.width/2)/(right.left-left.left+(right.width-left.width)/2),0,1);
+     const fraction=reducedMotion.matches ? Math.round(t) : t;
+     group.style.setProperty('--offset',left.left-outer.left+(right.left-left.left)*fraction+'px');
+     group.style.setProperty('--width',left.width+(right.width-left.width)*fraction+'px');
+     group.classList.toggle('tracking',p.y>=outer.top && p.y<=outer.bottom);
+   },
+   finish(p) {
+     group.classList.remove('tracking');
+     aim?.classList.remove('aim');
+     const target=p && hit(p);
+     if (target && target!==start && Math.abs(p.dx)>24 && target.isConnected && !target.disabled) {
+       target.click();
+     }
+   }
+ };
+}
+addPicker(subjectSort);
+bindGestures();
+
+
 document.body.classList.toggle('dark', data.theme === 'dark');
 updateThemeButton();
 updateOffline();
